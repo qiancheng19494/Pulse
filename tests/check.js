@@ -31,7 +31,7 @@ Date.now=real;console.log('PASS migration, cross-page countdown, stopwatch')
 let requests=[];window.Coach={ready:()=>true,send:(...data)=>requests.push(data)}
 newMeal(false);meal.img='data:image/jpeg;base64,TEST';aiHub('photo');requestAI();assert.equal(requests[0][2],meal.img)
 aiReply(pending,'{"items":[{"n":"test","g":100,"k":180,"p":20}]}','')
-assert.equal(meal.items.length,0);useProposal();assert.deepEqual(stats(meal.items),[180,20])
+assert.equal(meal.items.length,0);$('gram540').value='100';$('eat540').checked=true;useProposal();assert.deepEqual(stats(meal.items),[180,20])
 assert.throws(()=>readProposal('{"items":[{"n":"test","g":-5,"k":12,"p":0}]}','photo'))
 assert.throws(()=>readProposal('{"items":[{"id":999,"sets":2,"sec":30,"reps":"10"}]}','plan'))
 date=day(2);aiHub('plan');$('promptAI').value='test';requestAI();assert.equal(requests[1][2],'')

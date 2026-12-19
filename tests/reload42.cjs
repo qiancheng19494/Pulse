@@ -29,7 +29,7 @@ async function test(path,previous){
  assert.equal(restored.logs['2026-11-1']['700-0'].kg,25)
  launch(path,`date=shift30(new Date(),60);config29.duration=2;builder29();$('seconds29').value='90';show29();commit29();assert.equal(Object.keys(db.undo43).length,56)`)
  launch(path,`assert.equal(Object.keys(undo29).length,56);revert29();assert.equal(Object.keys(db.plans).length,1)`)
- console.log('PASS',previous===5?'4.4':previous===4?'4.2':'4.1','→ 5.0 cycle undo, cold start, venue switch, restart and encrypted restore',path)
+ console.log('PASS',previous===5?'4.4':previous===4?'4.2':'4.1','→ 5.6 cycle undo, cold start, venue switch, restart and encrypted restore',path)
 }
 async function run(){for(const version of [3,4,5])for(const path of ['app/src/main/assets/index.html'])await test(path,version)}
 run().catch(e=>{console.error(e);process.exitCode=1})
