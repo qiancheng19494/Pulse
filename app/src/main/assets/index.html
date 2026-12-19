@@ -648,6 +648,52 @@ function migrate(data){
  }
  data.version=5
 }
+
+function actual52(now=Date.now()){
+ if(!clock.group||!clock.start52||clock.day!==today()||!db.done[clock.day]?.includes(clock.group))return null
+ const seconds=Math.round((now-clock.start52)/1000)
+ if(seconds<1||seconds>3600)return null
+ return {day:clock.day,id:clock.group,goal:clock.goal52,seconds}
+}
+function begin52(){
+ const r=actual52()
+ if(!r)return alert('仅记录今天 1 秒到 60 分钟内的组间休息')
+ const rows=(db.rest52||[]).filter(x=>x.day!==r.day||x.id!==r.id)
+ db.rest52=[r,...rows.slice(0,199)]
+ startClock(0)
+ date=new Date();render();train(true)
+}
+function action52(){
+ return clock.start52&&clock.day===today()&&Date.now()-clock.start52<=3600000?button('开始下一组 · 记录实际休息','begin52()','gap'):''
+}
+function rows52(){
+ return (db.rest52||[]).filter(r=>db.done[r.day]?.includes(r.id))
+}
+function summary52(rows){
+ if(!rows.length)return null
+ const median=values=>{
+  const a=values.sort((a,b)=>a-b),n=a.length
+  return Math.round((a[(n-1)>>1]+a[n>>1])/2)
+ }
+ return {actual:median(rows.map(r=>r.seconds)),goal:median(rows.map(r=>r.goal)),late:rows.filter(r=>r.seconds>r.goal+15).length}
+}
+function review52(from=false){
+ const all=rows52(),rows=all.filter(r=>r.day===key(date)),s=summary52(rows)
+ const details=rows.map(r=>{
+  const [i,j]=r.id.split('-').map(Number),delta=r.seconds-r.goal
+  return `<div class="split"><div><b>${esc(ex[i][0])} · 第 ${j+1} 组后</b><p class="sub">目标 ${shortTime(r.goal)}　实际 ${shortTime(r.seconds)}</p></div><strong class="${delta>15?'danger':'green'}">${delta>0?'+':''}${delta} 秒</strong></div>`
+ }).join('')
+ const suggestions=plan().ids.map(i=>{
+  const sample=all.filter(r=>r.id.startsWith(i+'-')).slice(0,5)
+  if(sample.length<3)return ''
+  const mid=summary52(sample).actual,v=Math.min(900,Math.max(15,Math.round(mid/15)*15))
+  return `<p>${esc(ex[i][0])} · 最近 ${sample.length} 次中位数 ${mid} 秒</p>`+button('预填本日休息 · '+v+' 秒','tune('+i+');$(\'interval\').value='+v,'secondary')
+ }).join('')
+ modal('组间复盘',`<div class="deck30"><small>${key(date)} · 已确认 ${rows.length} 次</small>${s?'<h2>休息中位数 '+shortTime(s.actual)+'</h2><p>目标中位数 '+shortTime(s.goal)+' · 超出各自目标 15 秒以上 '+s.late+' 次</p>':'<h2>还没有确认的休息</h2>'}</div>`+
+ '<p class="sub">完成一组后，准备开练时点「开始下一组」。实际时长含暂停，目标采用本组开始休息时的倒计时。仅跳过或直接完成下一组不计入统计。保留最近 200 次。</p>'+
+ (details?card(details):'')+(suggestions?card('<b>按动作调整</b><p class="sub">参考最近的确认记录，按 15 秒取整。仅供查看，保存编辑后才会调整。</p>'+suggestions):'')+
+ button('返回训练','train(true)','secondary gap'),from?()=>train(true):tools40)
+}
 function restFor(p,i,j){
  let base=secsOf(p,i)
  if(!base||!db.adaptive)return base
@@ -667,7 +713,20 @@ function records(i,from){
  const rows=prList(i)
  return (variants[i-catalogStart]!=null?'<p class="sub">动作变式 · 与「'+esc(ex[variants[i-catalogStart]][0])+'」共用基础轨迹，以文字要领为准。</p>':'')+(rows.length?'<details class="card"><summary>个人纪录　'+displaySet(rows[0])+'</summary>'+rows.map(r=>'<p>'+displaySet(r)+'　'+r.k+'</p>').join('')+'</details>':'')+(from?button('器械被占用？换同类动作','swap('+i+')','secondary gap'):'')
 }
-function swap(i){options28(i,true)}
+function free52(i,marked=false){
+ return choices28(i,true,true,marked).filter(j=>(available41(j)||ex[j][2]==='徒手'))
+}
+function alternatives52(i,marked=false){
+ const ids=free52(i,marked)
+ const rows=ids.slice(0,8).map(j=>line(muscleTile(j),esc(ex[j][0]),[familyOf(i)&&familyOf(i)===familyOf(j)?'同模式':'同部位',esc(ex[j][2]),esc(db.gym28?.[j]?.brand||'')].filter(Boolean).join(' · '),'preview52('+i+','+j+','+marked+')')).join('')
+ modal('器械被占 · '+esc(ex[i][0]),'<p>排除当前器械类别，优先本馆同模式动作。仅根据场馆设置或徒手动作推荐，请现场确认空闲。</p>'+button(marked?'显示本馆和徒手动作':'只看已标记的器械','alternatives52('+i+','+!marked+')','secondary')+card(rows||'<p>暂无匹配项，可在全部替代动作中手选。</p>')+button('查看全部替代动作','options28('+i+',true)','secondary gap'),()=>train(true))
+}
+function preview52(i,j,marked){
+ if(!free52(i,marked).includes(j))return alternatives52(i,marked)
+ const p=plan()
+ modal('确认替换','<div class="deck30"><small>'+esc(ex[i][0])+' → '+esc(ex[j][2])+'</small><h2>'+esc(ex[j][0])+'</h2><p>'+setsOf(p,i)+' 组 · '+esc(ex[j][3])+' · 组间 '+secsOf(p,i)+' 秒</p></div><p>保留旧动作实绩，新动作从第一组开始，重量清零。确认后仅修改当日计划。</p>'+button('确认换动作','replaceOne('+i+','+j+')')+button('再选一个','alternatives52('+i+','+marked+')','secondary gap'),()=>alternatives52(i,marked))
+}
+function swap(i){alternatives52(i)}
 function replaceOne(i,j){
  let p=plan(),k=key(date),s=extras()
  if(!p.ids.includes(i)||p.ids.includes(j))return
@@ -1003,11 +1062,17 @@ function timerPage(from=false,mode='rest'){
  let controls=sw?'<div class="row">'+button(watch.start?'计圈':'清零',watch.start?"stopwatch('lap')":"stopwatch('reset')",'secondary')+button(watch.start?'暂停':watch.elapsed?'继续':'开始',"stopwatch('toggle')")+'</div>'+card(watch.laps.map((n,i)=>'<div class="line split"><small>第 '+(watch.laps.length-i)+' 圈</small><b>'+timeLabel(n-(watch.laps[i+1]||0))+'</b><small>'+timeLabel(n)+'</small></div>').join('')||'<p class="sub center">训练动作、平板支撑或自由计时</p>'):
  (active?'<div class="row">'+button('−15 秒','changeRest(-15)','secondary')+button(!live?'再来一次':clock.pause?'继续':'暂停',live?'pauseClock();timerPage(timerFromTrain)':'quickRest(clock.total)')+button('+15 秒','changeRest(15)','secondary')+'</div>'+button(live?'结束休息':'清除','startClock(0);timerPage(timerFromTrain)','link'):'')+
  '<div class="chips">'+[30,45,60,90,120,180].map(n=>'<button onclick="quickRest('+n+')">'+shortTime(n)+'</button>').join('')+'</div><div class="row"><input id="duration" aria-label="休息秒数" type="number" min="1" max="1800" value="'+(db.lastRest||90)+'"><span>秒</span>'+button(active?'重新计时':'开始休息',"quickRest(+$('duration').value)")+'</div><p class="sub">点选时长立即开始新的倒计时。训练页每完成一组，会按动作设定自动计时。</p>'
- modal('计时器','<div id="timePage"><div class="row">'+button('组间休息',"timerPage(timerFromTrain,'rest')",sw?'secondary':'')+button('秒表',"timerPage(timerFromTrain,'watch')",sw?'':'secondary')+'</div><div class="dial"><svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="108" fill="none" stroke="#38383b" stroke-width="11"/><circle id="arc" cx="120" cy="120" r="108" fill="none" stroke="'+(sw?blue:green)+'" stroke-linecap="round" stroke-width="11" transform="rotate(-90 120 120)"/></svg><div class="center"><small id="timeCaption"></small><strong id="digits"></strong><small id="timeFoot"></small></div></div>'+controls+button('双人轮换','duo42()','secondary gap')+(!sw?restTools40()+notificationOption():'')+(from?button('返回训练','train(true)','secondary gap'):'')+'</div>',from?()=>train(true):null)
+ modal('计时器','<div id="timePage"><div class="row">'+button('组间休息',"timerPage(timerFromTrain,'rest')",sw?'secondary':'')+button('秒表',"timerPage(timerFromTrain,'watch')",sw?'':'secondary')+'</div><div class="dial"><svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="108" fill="none" stroke="#38383b" stroke-width="11"/><circle id="arc" cx="120" cy="120" r="108" fill="none" stroke="'+(sw?blue:green)+'" stroke-linecap="round" stroke-width="11" transform="rotate(-90 120 120)"/></svg><div class="center"><small id="timeCaption"></small><strong id="digits"></strong><small id="timeFoot"></small></div></div>'+controls+button('双人轮换','duo42()','secondary gap')+(!sw?action52()+restTools40()+notificationOption():'')+(from?button('返回训练','train(true)','secondary gap'):'')+'</div>',from?()=>train(true):null)
  paintTime()
 }
 function changeRest(shift){adjust(shift);timerPage(timerFromTrain)}
 function clockName(){return ex[clock.i]?.[0]||'自由休息'}
+setInterval(()=>{
+ if(!document.hidden&&clock.finished&&clock.start52&&Date.now()-clock.start52<=3601000)tick()
+},1000)
+function over52(){
+ return clock.finished&&clock.start52&&clock.day===today()&&Date.now()-clock.start52<=3600000?Math.max(0,Math.floor((Date.now()-clock.end)/1000)):0
+}
 function paintTime(){
  let t=remain(),ms=elapsed(),sw=timerMode==='watch',active=!!clock.total
  const mini=$('mini')
@@ -1016,16 +1081,16 @@ function paintTime(){
    const raft=$('float40')
    if(raft){raft.hidden=mini.hidden;if(raft.dataset)raft.dataset.running=String(!!t)}
    if(!mini.hidden){
-    mini.textContent=active?(clock.pause?'已暂停':t?'休息中':'休息结束')+'　'+shortTime(t)+'　›':'秒表　'+shortTime(Math.floor(ms/1000))+'　›'
+    mini.textContent=active?(clock.pause?'已暂停':t?'休息中':'休息结束')+'　'+(over52()?'超时 '+shortTime(over52()):shortTime(t))+'　›':'秒表　'+shortTime(Math.floor(ms/1000))+'　›'
     mini.onclick=()=>timerPage(false,active?'rest':'watch')
    }
  }
  if(!$('timePage')||$('mask').hidden||!$('arc')?.setAttribute)return
  let frac=sw?(ms%60000)/60000:active?Math.min(1,t/clock.total):1
  $('arc').setAttribute('stroke-dasharray',(frac*678.584)+' 679')
- $('digits').textContent=sw?timeLabel(ms):shortTime(active?t:db.lastRest||90)
+ $('digits').textContent=sw?timeLabel(ms):shortTime(active?over52()||t:db.lastRest||90)
  $('timeCaption').textContent=sw?'秒表':active?clockName():'组间休息'
- $('timeFoot').textContent=sw?(watch.start?'计时中':ms?'已暂停':'准备开始'):active?(clock.pause?'已暂停':t?'剩余时间':'准备下一组'):'选取时长'
+ $('timeFoot').textContent=sw?(watch.start?'计时中':ms?'已暂停':'准备开始'):active?(clock.pause?'已暂停':t?'剩余时间':over52()?'已超时':'准备下一组'):'选取时长'
 }
 setInterval(()=>{if(watch.start&&(!clock.total||timerMode==='watch'))paintTime()},100)
 
@@ -1134,10 +1199,10 @@ paintTime()
 if(!t&&clock.finished&&$('timePage')&&!$('mask').hidden&&timerMode==='rest'&&$('timePage').querySelector?.('[onclick^="pauseClock"]'))timerPage(timerFromTrain)
 let box=$('timer');if(!box||$('mask').hidden)return
 let visible=clock.total
-let sig=[t,clock.pause,clock.i,clock.total,visible,!!db.adaptive,key(date)].join('-')
+let sig=[t,over52(),clock.pause,clock.i,clock.total,visible,!!db.adaptive,key(date)].join('-')
 if(box.signature===sig)return
 box.signature=sig
-box.innerHTML=visible?`<div class="split"><div><small>${clockName()}${clock.bonus?' · 调整 +'+clock.bonus+' 秒':''} · ${clock.pause?'已暂停':t?'组间休息':'休息结束'}</small><strong class="green" style="font-size:32px">${t?shortTime(t):'准备下一组'}</strong></div><button class="link" onclick="startClock(0)">${t?'跳过':'关闭'}</button></div><div style="height:4px;background:#474749;border-radius:4px;overflow:hidden"><div style="background:var(--green);width:${100*t/clock.total}%;height:100%"></div></div><div class="row gap">${button('−15 秒','adjust(-15)','secondary')+button(clock.pause?'继续':t?'暂停':'再休息',t?'pauseClock()':'startClock(clock.total,clock.i)')+button('+15 秒','adjust(15)','secondary')}</div>${feedback27()}${restTools40()}`:''
+box.innerHTML=visible?`<div class="split"><div><small>${clockName()}${clock.bonus?' · 调整 +'+clock.bonus+' 秒':''} · ${clock.pause?'已暂停':t?'组间休息':'休息结束'}</small><strong class="green" style="font-size:32px">${t?shortTime(t):over52()?'已超时 '+shortTime(over52()):'准备下一组'}</strong></div><button class="link" onclick="startClock(0)">${t?'跳过':'关闭'}</button></div><div style="height:4px;background:#474749;border-radius:4px;overflow:hidden"><div style="background:var(--green);width:${100*t/clock.total}%;height:100%"></div></div><div class="row gap">${button('−15 秒','adjust(-15)','secondary')+button(clock.pause?'继续':t?'暂停':'再休息',t?'pauseClock()':'startClock(clock.total,clock.i)')+button('+15 秒','adjust(15)','secondary')}</div>${action52()}${feedback27()}${restTools40()}`:''
 box.style.display=visible?'block':'none'
 }
 db.logs=db.logs||{}
@@ -1268,6 +1333,14 @@ function cleanBackup(d){
  for(let k of ['goals','week','plans','done','logs','metrics','meals','fav','extra','version'])if(d[k]!==undefined)out[k]=d[k]
  for(let k of ['sound','buzz','early','voice','adaptive','five41'])if(typeof d[k]==='boolean')out[k]=d[k]
  if(num(d.lastRest,1800,1))out.lastRest=d.lastRest
+ if(d.discs52!==undefined){
+  ok(list(d.discs52,x=>x===''||Number.isInteger(x)&&num(x,50))&&d.discs52.length===8)
+  out.discs52=d.discs52.slice()
+ }
+ if(d.rest52!==undefined){
+  ok(list(d.rest52,r=>r&&typeof r.day==='string'&&/^\d{4}-\d{1,2}-\d{1,2}$/.test(r.day)&&validGroup(r.id)&&Number.isInteger(r.goal)&&num(r.goal,1800,1)&&Number.isInteger(r.seconds)&&num(r.seconds,3600,1))&&d.rest52.length<=200)
+  out.rest52=d.rest52.filter(r=>d.done[r.day]?.includes(r.id)).map(({id,day,goal,seconds})=>({day,id,goal,seconds}))
+ }
  return out
 }
 async function unpackBackup(s,pw){
@@ -1391,23 +1464,51 @@ function dayReport(){
  }).join('')||'<div class="empty">当天还没有训练记录</div>')+button('返回周报','review()','secondary'),review)
 }
 function plates(){
- modal('杠铃配片','<p class="sub">输入杠铃总重和实际杆重，计算左右两侧各自需要装的杠铃片。</p><div class="rowset"><label>目标总重（kg）<input type="number" id="targetKg" inputmode="decimal" value="60" oninput="calcPlates()"></label><label>空杆（kg）<input type="number" id="barKg" inputmode="decimal" value="20" oninput="calcPlates()"></label></div><p>可用规格（kg）</p><div class="chips" style="flex-wrap:wrap">'+discs.map((v,i)=>'<button class="'+(i?'on':'')+'" id="disc'+i+'" onclick="this.classList.toggle(\'on\');calcPlates()">'+v+'</button>').join('')+'</div><div class="card" id="parts"></div><small>假设每种片数充足，两侧对称，不计卡扣。无法精确配出时只显示低于目标的最接近重量。</small>'+button('返回训练','train(true)','secondary gap'),()=>train(true));calcPlates()
+ const last=db.discs52||discs.map((_,i)=>i?'':'0')
+ const fields=discs.map((v,i)=>'<label>'+v+' kg<input id="pairs52'+i+'" type="number" min="0" max="50" step="1" inputmode="numeric" placeholder="不限" value="'+last[i]+'" oninput="calcPlates()"></label>').join('')
+ modal('杠铃配片','<div class="rowset"><label>目标总重（kg）<input type="number" id="targetKg" inputmode="decimal" value="60" oninput="calcPlates()"></label><label>空杆（kg）<input type="number" id="barKg" inputmode="decimal" value="20" oninput="calcPlates()"></label></div><div class="card" id="parts" aria-live="polite"></div><p>可用对数 · 左右各一片算一对</p><small>填 0 排除该规格，留空不限。每种最多填 50 对。两侧对称，不计卡扣，优先不超目标再减少片数。</small><div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px">'+fields+'</div>'+button('记住可用对数','remember52()','secondary gap')+button('返回训练','train(true)','gap'),()=>train(true))
+ calcPlates()
+}
+function counts52(){
+ const a=discs.map((_,i)=>$('pairs52'+i))
+ if(a.some(el=>el.validity?.badInput))return null
+ const counts=a.map(el=>el.value===''?'':Number(el.value))
+ return counts.every(x=>x===''||Number.isInteger(x)&&x>=0&&x<=50)?counts:null
+}
+function remember52(){
+ const a=counts52()
+ if(!a)return alert('请填写 0–50 的整数对数或留空')
+ db.discs52=a;if(save())celebrate('已记住当前配片库存')
 }
 const discs=[25,20,15,10,5,2.5,1.25,.5]
-function plateFit(target,bar,available){
- if(!(Number.isFinite(target)&&target>=bar&&bar>=0&&target<=1000))return null
- let lim=Math.floor((target-bar)*2+1e-7),best=Array(lim+1).fill(null)
- best[0]=[]
- for(let k=1;k<=lim;k++)for(let w of available){
-  let pre=best[k-4*w]
-  if(pre&&(!best[k]||best[k].length>pre.length+1))best[k]=[w,...pre]
- }
+function plateFit(target,bar,available,counts=[]){
+ if(!(Number.isFinite(target)&&Number.isFinite(bar)&&target>=bar&&bar>=0&&target<=1000))return null
+ let lim=Math.floor((target-bar)*2+1e-7)
+ // Each unit represents 0.25 kg on one side. Split stock into binary bundles.
+ const best=Array(lim+1).fill(null)
+ best[0]={n:0}
+ available.forEach((w,i)=>{
+  if(!discs.includes(w))return
+  const cap=Math.floor(lim/(4*w))
+  let left=counts[i]==null||counts[i]===''?cap:Math.min(counts[i],cap)
+  for(let block=1;left>0;block*=2){
+   const num=Math.min(left,block),cost=4*w*num
+   left-=num
+   for(let k=lim;k>=cost;k--){
+    const prev=best[k-cost]
+    if(prev&&(!best[k]||best[k].n>prev.n+num))best[k]={n:prev.n+num,w,num,prev}
+   }
+  }
+ })
  while(!best[lim])lim--
- return {weight:bar+lim/2,load:best[lim]}
+ const load=[]
+ for(let node=best[lim];node.prev;node=node.prev)for(let i=0;i<node.num;i++)load.push(node.w)
+ return {weight:bar+lim/2,load:load.sort((a,b)=>b-a)}
 }
 function calcPlates(){
- let t=+$('targetKg').value,b=+$('barKg').value
- let fit=plateFit(t,b,discs.filter((v,i)=>$('disc'+i).classList.contains('on')))
+ const t=+$('targetKg').value,b=+$('barKg').value,a=counts52()
+ if(!a){$('parts').textContent='请填写 0–50 的整数对数或留空';return}
+ const fit=plateFit(t,b,discs,a)
  if(!fit||!$('barKg').value||!$('targetKg').value){$('parts').textContent='请核对总重和空杆重量';return}
  $('parts').innerHTML='<small>'+(Math.abs(t-fit.weight)<.00001?'正好配齐':'向下取整')+'</small><strong class="big green">'+Number(fit.weight.toFixed(3))+' kg</strong><p>每侧配片</p>'+([...new Set(fit.load)].map(v=>'<span class="tag">'+v+' kg × '+fit.load.filter(x=>x===v).length+'</span>').join(' ')||'空杆')
 }
@@ -1421,7 +1522,7 @@ function train(keep=false){
   const title=line(muscleTile(i),esc(ex[i][0]),(v.kg?v.kg+' kg × ':'每组 ')+esc(v.reps||ex[i][3])+' · 查看动作',"lastScroll=$('sheet').scrollTop;detail("+i+",true)")
   return `<div class="card">${title}${marked41(i)}${setTools(i)}${lastHint(i)}${suggest(i,p)}<div class="split"><button class="link" onclick="lastScroll=$('sheet').scrollTop;tune(${i})">${setsOf(p,i)} 组 · 休息 ${secsOf(p,i)} 秒　编辑</button><button class="link" onclick="startClock(${secsOf(p,i)},${i})">计时</button></div>${recordRows(i,p)}</div>`
  }).join('')
- modal(esc(p.name),'<div id="training"><div id="timer"></div>'+controls+(n<total&&window.Pulse?.setScreen50?button('原生快记 · 下一组','openSet50()','secondary gap'):'')+music27()+(n<total?button('进入专注训练','focusMode()','secondary gap'):'')+focusPanel(p,n,total)+'<p class="sub">点右侧圆圈打卡，点组名记录实际重量和次数。</p>'+cards+button(n===total?'查看训练小结':'保存并退出',n===total?'finish30()':'go(tab)')+'</div>')
+ modal(esc(p.name),'<div id="training"><div id="timer"></div>'+controls+(n<total&&window.Pulse?.setScreen50?button('原生快记 · 下一组','openSet50()','secondary gap'):'')+music27()+(n<total?button('进入专注训练','focusMode()','secondary gap'):'')+focusPanel(p,n,total)+'<p class="sub">点右侧圆圈打卡，点组名记录实际重量和次数。</p>'+cards+button('组间复盘','review52(true)','secondary gap')+button(n===total?'查看训练小结':'保存并退出',n===total?'finish30()':'go(tab)')+'</div>')
  tick();$('sheet').scrollTop=lastScroll
 }
 function toggleSet(i,j){
@@ -1429,12 +1530,13 @@ function toggleSet(i,j){
  db.plans[k]=p
  let a=db.done[k]||[]
  db.done[k]=undo?a.filter(x=>x!==id):a.concat(id)
+ if(undo&&db.rest52)db.rest52=db.rest52.filter(r=>r.day!==k||r.id!==id)
  if(undo&&db.logs[k])delete db.logs[k][id]
  let complete=count(p)===totalOf(p)
  const b=mate(i,p),chain=b!=null&&j<setsOf(p,b)&&!has(b,j)
  if(undo&&db.studio?.[k])db.studio[k].rows=extras().rows.filter(r=>!(r.drop&&r.i===i&&r.round===j))
  if(!undo&&!chain&&!complete&&secsOf(p,i)>0){
-  const delay=restFor(p,i,j);clock={end:Date.now()+delay*1000,total:delay,i,day:k,group:id,base:secsOf(p,i),bonus:delay-secsOf(p,i)};syncClock()
+  const delay=restFor(p,i,j),start52=Date.now();clock={start52,goal52:delay,end:start52+delay*1000,total:delay,i,day:k,group:id,base:secsOf(p,i),bonus:delay-secsOf(p,i)};syncClock()
  }else if(!undo||clock.group===id)startClock(0)
  else save()
  render();train(true)
@@ -1533,10 +1635,10 @@ function petStats(){
 function studio(){
  let {level,days,sets}=petStats()
  let awards=[['初次出击',sets,1],['三日同行',days,3],['百组挑战',sets,100],['吨位突破',Math.round(Object.keys(db.logs).reduce((a,k)=>a+volume(k),0)),1000],['营养日记',db.meals.length,5]]
- modal('律动 · 5.0.0 公测',`<div class="pace pet" onclick="wardrobe40()">${buddy(sets>0)}<small>训练伙伴　LV.${level}</small><h2>${esc(db.pet||'小动')}</h2><p>一起训练了 ${days} 天</p><progress max="15" value="${sets%15}"></progress><small>再练 ${15-sets%15} 组升级</small></div><div class="row micro">${['青柠','蜜桃','冰川','紫莓'].map((x,i)=>`<button onclick="db.theme=${i};save();render();studio()">${i===(db.theme||0)?'✓ ':''}${x}</button>`).join('')}</div><div class="row"><input maxlength="12" id="petName" placeholder="给伙伴起名字"><button class="link" onclick="db.pet=$('petName').value.trim();save();render();studio()">保存</button></div>`+themePanel()+button('账户、加密同步与反馈','account()','secondary gap')+button('检查更新','updatePage()','secondary gap')+'<h2>成就</h2>'+awards.map(([s,n,t])=>`<div class="split"><b>${s}</b><p class="green">${n>=t?'✓ 已解锁':n+' / '+t}</p></div>`).join(''))
+ modal('律动 · 5.2.0 公测',`<div class="pace pet" onclick="wardrobe40()">${buddy(sets>0)}<small>训练伙伴　LV.${level}</small><h2>${esc(db.pet||'小动')}</h2><p>一起训练了 ${days} 天</p><progress max="15" value="${sets%15}"></progress><small>再练 ${15-sets%15} 组升级</small></div><div class="row micro">${['青柠','蜜桃','冰川','紫莓'].map((x,i)=>`<button onclick="db.theme=${i};save();render();studio()">${i===(db.theme||0)?'✓ ':''}${x}</button>`).join('')}</div><div class="row"><input maxlength="12" id="petName" placeholder="给伙伴起名字"><button class="link" onclick="db.pet=$('petName').value.trim();save();render();studio()">保存</button></div>`+themePanel()+button('账户、加密同步与反馈','account()','secondary gap')+button('检查更新','updatePage()','secondary gap')+'<h2>成就</h2>'+awards.map(([s,n,t])=>`<div class="split"><b>${s}</b><p class="green">${n>=t?'✓ 已解锁':n+' / '+t}</p></div>`).join(''))
 }
 function entry(){
- return `<div class="row micro"><button onclick="studio()">${esc(db.pet||'小动')} · Lv.${petStats().level}　›</button><button onclick="account()">云同步</button><button id="updateBadge" onclick="updatePage()">${available?'发现新版':'5.0.0 β'}</button></div>`
+ return `<div class="row micro"><button onclick="studio()">${esc(db.pet||'小动')} · Lv.${petStats().level}　›</button><button onclick="account()">云同步</button><button id="updateBadge" onclick="updatePage()">${available?'发现新版':'5.2.0 β'}</button></div>`
 }
 function toggleModel(btn){btn.textContent=btn.textContent==='暂停'?'播放':'暂停'}
 function model(i,from){
@@ -1635,7 +1737,7 @@ function adminPage(id){task(async()=>{
  modal('公测管理','<p>'+r.users+' 个账户 · '+r.synced+' 个云备份</p>'+r.notes.map(n=>card('<p style="overflow-wrap:anywhere">'+esc(n[1])+'</p>'+button('标记处理完成','adminPage('+n[0]+')','secondary'))).join(''),account)
 })}
 function updatePage(){
- modal('版本与更新','<p>律动 5.0.0 β · 训练记录默认保存在本机。</p><div class="deck30"><small>5.0 新功能</small><h2>训练中心</h2><p>骨骼计次与轨迹回放、预算选餐、搭子周榜。安卓新增原生快记和桌面进度。</p><div class="split"><button onclick="builder29()">定制训练周期 ›</button><button onclick="summary30()">训练复盘 ›</button></div></div>'+(window.Cloud?'<p>启动自动检测版本，更新由安卓系统确认安装。</p>'+button('检查安卓更新','Cloud.check(true)'):'<p>联网打开会自动获取新版。刷新前请保存尚未提交的记录。</p>'+button('刷新网页版','location.reload()')+'<p><a style="color:var(--green)" href="./Pulse-5.0.0.apk">下载 Android 公测版</a></p>'),studio)
+ modal('版本与更新','<p>律动 5.2.0 β · 训练记录默认保存在本机。</p><div class="deck30"><small>5.2 新功能</small><h2>训练中心</h2><p>新增组间复盘、超时显示、按库存配片与器械被占推荐。</p><div class="split"><button onclick="builder29()">定制训练周期 ›</button><button onclick="summary30()">训练复盘 ›</button></div></div>'+(window.Cloud?'<p>启动自动检测版本，更新由安卓系统确认安装。</p>'+button('检查安卓更新','Cloud.check(true)'):'<p>联网打开会自动获取新版。刷新前请保存尚未提交的记录。</p>'+button('刷新网页版','location.reload()')+'<p><a style="color:var(--green)" href="./Pulse-5.2.0.apk">下载 Android 公测版</a></p>'),studio)
 }
 function updateFound(){available=true;if($('updateBadge'))$('updateBadge').textContent='发现新版'}
 if(window.Cloud)window.Cloud.check(false)
@@ -2492,6 +2594,7 @@ function heard40(s){
 }
 function tools40(){
  modal('训练中心',card([
+ ['组间复盘','实际时长与目标 · 调整下次休息','review52()'],
  ['3D 肌群与恢复','15 区热力 · 7 天与 28 天对比','atlas26()'],
  ['搭子周榜','本周天数 · 自愿分享与鼓励','challenge50()'],
  ['预算选餐','免加热 · 按蛋白质成本筛选','canteen50()'],
