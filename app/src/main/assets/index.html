@@ -1676,10 +1676,10 @@ function petStats(){
 function studio(){
  let {level,days,sets}=petStats()
  let awards=[['初次出击',sets,1],['三日同行',days,3],['百组挑战',sets,100],['吨位突破',Math.round(Object.keys(db.logs).reduce((a,k)=>a+volume(k),0)),1000],['营养日记',db.meals.length,5]]
- modal('律动 · 6.0.0 RC1',`<div class="pace pet" onclick="wardrobe40()">${buddy(sets>0)}<small>训练伙伴　LV.${level}</small><h2>${esc(db.pet||'小动')}</h2><p>一起训练了 ${days} 天</p><progress max="15" value="${sets%15}"></progress><small>再练 ${15-sets%15} 组升级</small></div><div class="row micro">${['青柠','蜜桃','冰川','紫莓'].map((x,i)=>`<button onclick="db.theme=${i};save();render();studio()">${i===(db.theme||0)?'✓ ':''}${x}</button>`).join('')}</div><div class="row"><input maxlength="12" id="petName" placeholder="给伙伴起名字"><button class="link" onclick="db.pet=$('petName').value.trim();save();render();studio()">保存</button></div>`+themePanel()+button('账户、加密同步与反馈','account()','secondary gap')+button('检查更新','updatePage()','secondary gap')+'<h2>成就</h2>'+awards.map(([s,n,t])=>`<div class="split"><b>${s}</b><p class="green">${n>=t?'✓ 已解锁':n+' / '+t}</p></div>`).join(''))
+ modal('律动 · 6.0.0 正式版',`<div class="pace pet" onclick="wardrobe40()">${buddy(sets>0)}<small>训练伙伴　LV.${level}</small><h2>${esc(db.pet||'小动')}</h2><p>一起训练了 ${days} 天</p><progress max="15" value="${sets%15}"></progress><small>再练 ${15-sets%15} 组升级</small></div><div class="row micro">${['青柠','蜜桃','冰川','紫莓'].map((x,i)=>`<button onclick="db.theme=${i};save();render();studio()">${i===(db.theme||0)?'✓ ':''}${x}</button>`).join('')}</div><div class="row"><input maxlength="12" id="petName" placeholder="给伙伴起名字"><button class="link" onclick="db.pet=$('petName').value.trim();save();render();studio()">保存</button></div>`+themePanel()+button('账户、加密同步与反馈','account()','secondary gap')+button('检查更新','updatePage()','secondary gap')+'<h2>成就</h2>'+awards.map(([s,n,t])=>`<div class="split"><b>${s}</b><p class="green">${n>=t?'✓ 已解锁':n+' / '+t}</p></div>`).join(''))
 }
 function entry(){
- return `<div class="row micro"><button onclick="studio()">${esc(db.pet||'小动')} · Lv.${petStats().level}　›</button><button onclick="account()">云同步</button><button id="updateBadge" onclick="updatePage()">${available?'发现新版':'6.0.0 RC1'}</button></div>`
+ return `<div class="row micro"><button onclick="studio()">${esc(db.pet||'小动')} · Lv.${petStats().level}　›</button><button onclick="account()">云同步</button><button id="updateBadge" onclick="updatePage()">${available?'发现新版':'6.0.0 正式版'}</button></div>`
 }
 function toggleModel(btn){btn.textContent=btn.textContent==='暂停'?'播放':'暂停'}
 function model(i,from){
@@ -1778,7 +1778,7 @@ function adminPage(id){task(async()=>{
  modal('公测管理','<p>'+r.users+' 个账户 · '+r.synced+' 个云备份</p>'+r.notes.map(n=>card('<p style="overflow-wrap:anywhere">'+esc(n[1])+'</p>'+button('标记处理完成','adminPage('+n[0]+')','secondary'))).join(''),account)
 })}
 function updatePage(){
- modal('版本与更新','<p>律动 6.0.0 RC1 · 训练记录默认保存在本机。</p><div class="deck30"><small>6.0 新功能</small><h2>训练中心</h2><p>原生快记一键沿用、双人周挑战、云端会话管理与账户注销。</p><div class="split"><button onclick="builder29()">定制训练周期 ›</button><button onclick="summary30()">训练复盘 ›</button></div></div>'+(window.Cloud?'<p>启动自动检测版本，更新由安卓系统确认安装。</p>'+button('检查安卓更新','Cloud.check(true)'):'<p>联网打开会自动获取新版。刷新前请保存尚未提交的记录。</p>'+button('刷新网页版','location.reload()')+'<p><a style="color:var(--green)" href="./Pulse-5.6.0.apk">下载 Android 公测版</a></p>'),studio)
+ modal('版本与更新','<p>律动 6.0.0 正式版 · Build 22</p><p>开发者 吴悠 · © 2026 律动 Pulse</p><p>训练记录默认保存在本机。</p><div class="deck30"><small>6.0 新功能</small><h2>训练中心</h2><p>原生快记一键沿用、双人周挑战、云端会话管理与账户注销。</p><div class="split"><button onclick="builder29()">定制训练周期 ›</button><button onclick="summary30()">训练复盘 ›</button></div></div>'+(window.Cloud?'<p>启动自动检测版本，更新由安卓系统确认安装。</p>'+button('检查安卓更新','Cloud.check(true)'):'<p>联网打开会自动获取新版。刷新前请保存尚未提交的记录。</p>'+button('刷新网页版','location.reload()')+'<p><a style="color:var(--green)" href="./Pulse-5.6.0.apk">下载 Android 公测版</a></p>'),studio)
 }
 function updateFound(){available=true;if($('updateBadge'))$('updateBadge').textContent='发现新版'}
 if(window.Cloud)window.Cloud.check(false)

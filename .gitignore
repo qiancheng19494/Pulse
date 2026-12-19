@@ -22,3 +22,5 @@ __pycache__/
 *.properties.local
 keystore.properties
 signing.properties
+
+/.signing/

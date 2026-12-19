@@ -1,4 +1,4 @@
-# 律动 Pulse 6.0.0 RC1
+# 律动 Pulse 6.0.0 正式版
 
 **记好这一组，休息交给律动。**
 
@@ -6,15 +6,22 @@
 
 [查看后续升级计划](ROADMAP.md) · [反馈缺少的动作或计时问题](https://github.com/qiancheng19494/Pulse/issues)
 
-[安卓下载页](https://wuyolo.com/pulse/) · [下载 6.0 候选版](https://wuyolo.com/pulse/Pulse-6.0.0.apk) · [GitHub 预发布](https://github.com/qiancheng19494/Pulse/releases/tag/v6.0.0-rc.1)
+[安卓下载页](https://wuyolo.com/pulse/) · [下载 6.0 正式版](https://wuyolo.com/pulse/Pulse-6.0.0.22.apk) · [GitHub Release](https://github.com/qiancheng19494/Pulse/releases/tag/v6.0.0)
 
-适用于 Android 8.0 及以上，版本号 21。升级前先导出加密备份，记好备份密码。5.6 用户请直接覆盖安装，卸载会清除本机数据。旧安装包供留档，避免降级覆盖。
+适用于 Android 8.0 及以上，版本号 22。升级前先导出加密备份，记好备份密码。5.6 和 6.0 RC1 用户请直接覆盖安装，卸载会清除本机数据。旧安装包供留档，避免降级覆盖。
 
 - **原生快记**　点按复用同动作上一组或上次对应组的重量和次数，单位需匹配。每组重新记录用力程度。当前分发包采用 Kotlin 原生界面与 WebView 混合架构。
 - **搭子周挑战**　向已配对搭子发出本周训练天数目标，对方接受后生效。进度来自主动分享的周成绩，未分享时不推算。可撤回成绩或结束挑战。周成绩和目标以明文保存在服务端，不属于加密备份。
 - **数据与隐私**　查看登录会话数，退出其他设备、删除云端快照或注销账号。敏感操作需要重新验证密码。删除快照后可重新上传。注销会删除在线账号及关联记录，保留本机数据。唯一管理员须先移交权限。
 
-本版为候选版，尚未完成安卓真机覆盖安装、手表联动和 DeepSeek 在线实测。发布前运行 `bash tests/check-all.sh`，并使用 `python3 tests/release.py ../outputs/Pulse-6.0.0.apk ../outputs/Pulse-5.6.0.apk` 核对安装包、签名、下载页及更新清单。
+尚未完成安卓真机覆盖安装、手表联动和 DeepSeek 在线实测。发布前运行 `bash tests/check-all.sh`，并使用 `python3 tests/release.py ../outputs/stable/Pulse-6.0.0.22.apk ../outputs/Pulse-5.6.0.apk` 核对安装包、签名、下载页及更新清单。
+
+## 签名与构建
+
+由吴悠开发。沿用原有证书 CN=Pulse Test，使用 Android v2 和 v3 签名。自行构建时将 PULSE_KEY 和 PULSE_PASS_FILE 分别指向自己的密钥库和口令文件，再运行 `bash build.sh`。其他签名无法覆盖官方包。
+
+- APK SHA-256 `7b19bc9561178e1474457f906559dbe66d3c0c24020cd8df614cc477a70197b5`
+- 证书 SHA-256 `54f1f6d55a82d39d1742d1b9766a7b57f669608c833f3f35d7161207e1d18d77`
 
 <details>
 <summary>历史版本与开发记录</summary>

@@ -29,8 +29,9 @@ if __name__=="__main__":
     apk, previous = map(Path, sys.argv[1:])
     old, last, _, _ = verify(previous)
     current, code, version, info = verify(apk)
+    assert current=="54f1f6d55a82d39d1742d1b9766a7b57f669608c833f3f35d7161207e1d18d77"
     assert current==old and code>last, "incompatible upgrade"
-    assert code==manifest["code"] and apk.name==manifest["file"]=="Pulse-"+version.split("-")[0]+".apk"
+    assert code==manifest["code"] and apk.name==manifest["file"]=="Pulse-"+version+"."+str(code)+".apk"
     assert hashlib.sha256(apk.read_bytes()).hexdigest()==manifest["sha256"]
     assert apk.name in (root/"web/index.html").read_text()
     with ZipFile(apk) as z:
