@@ -1,0 +1,31 @@
+{
+date=new Date()
+const k=key(date)
+db.done[k]=[];db.logs[k]={};db.studio={};db.plans[k]={name:'测试',sets:4,ids:[0,1],seconds:90}
+chooseEnergy(1)
+assert(home().includes('有些疲劳'));assert(diet().includes('校园三餐'))
+changeLoad();assert.equal(totalOf(plan()),6);assert.equal(secsOf(plan(),1),90)
+changeLoad(true);assert.equal(totalOf(plan()),8)
+db.done[k]=['0-0'];changeLoad();assert.equal(totalOf(plan()),8)
+assert(recentLoad().weeks[0]>=1);assert(coachMemory().length<=700)
+campus();campusSettings()
+const prices=campusMenu.map(x=>x[0])
+;[23,...prices].forEach((x,i)=>$('cash'+i).value=x)
+saveCampus()
+assert.equal(campusOptions(12,prices).length,0)
+assert(campusOptions(23,prices).every(v=>v.cost<=23))
+const before=db.meals.length
+campusDraft(5);assert.equal(meal.type,'午餐')
+assert.equal(db.meals.length,before)
+foods();packet();assert(!validBarcode('4006381333932'))
+packetLabel('4006381333931');$('packetName').value='试用'
+;[110,4,80].forEach((v,i)=>$('packet'+i).value=v)
+addPacket('4006381333931')
+assert.equal(meal.items.at(-1).g,80)
+assert.equal(db.meals.length,before)
+const restored=cleanBackup(JSON.parse(JSON.stringify(db)))
+assert.equal(restored.energy[k],1);assert.equal(restored.campus.budget,23);assert.equal(restored.packets['4006381333931'].p,4)
+assert.throws(()=>cleanBackup({...restored,energy:{[k]:7}}))
+assert.throws(()=>cleanBackup({...restored,packets:{x:{}}}))
+console.log('PASS 2.5 check-in, rollback, started-day guard, campus, barcode and backup')
+}

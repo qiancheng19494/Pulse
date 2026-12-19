@@ -1,0 +1,1 @@
+{"name": "律动 Pulse", "short_name": "律动", "start_url": "./", "scope": "./", "display": "standalone", "theme_color": "#111119", "background_color": "#0b0b10", "icons": [{"src": "pulse.svg", "type": "image/svg+xml", "sizes": "any"}]}

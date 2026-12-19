@@ -1,0 +1,101 @@
+console.log(food.length,ex.length)
+for(let i=0;i<4;i++){go(i);assert($('app').innerHTML.length>500)}
+for(let i=0;i<16;i++)detail(i)
+date=day(0);db.week[0]=0;train();toggleSet(0,0);assert.equal(count(plan()),1);toggleSet(0,0);assert.equal(count(plan()),0)
+for(let i of plan().ids)for(let j=0;j<3;j++)toggleSet(i,j)
+assert.equal(count(plan()),15);weekly();edit();choose(2);settings()
+newMeal();compose();foods();portion(1)
+meal.items=[{n:'饭',g:150,k:116,p:2.6},{n:'鸡',g:100,k:165,p:31}]
+assert.deepEqual(stats(meal.items),[339,34.9])
+meal.sig=[.7,.3,...Array(62).fill(0)];commitMeal();assert.equal(meals().length,1);let saved=meal;meal={id:0};assert.equal(nearest([.8,.2])[0],saved)
+modify(saved.id);commitMeal();assert.equal(meals().length,1)
+assert.equal(JSON.parse(localStorage['pulse.v1']).meals.length,1)
+console.log("PASS")
+assert.equal(new Set(ex.map(x=>x[0])).size,700)
+assert(ex.every(x=>x.slice(0,7).every(Boolean)))
+filter='胸部';gear='绳索';assert(browse('').includes('单臂高位夹胸'));assert.equal(browse('龙门架'),browse(''))
+for(let i=0;i<700;i++)detail(i)
+for(let x of presets)assert(x[1].every(i=>ex[i]))
+startClock(90,0);pauseClock();assert.equal(remain(),90);adjust(-15);assert.equal(remain(),75);adjust(15);assert.equal(remain(),90);pauseClock();assert.equal(remain(),90);startClock(0);assert.equal(remain(),0)
+let d=plan();d.custom={0:{sets:5,sec:180,reps:'12 次'}};assert.equal(totalOf(d),17);assert.equal(secsOf(d,0),180)
+console.log('PASS: 700 unique entries, combined filters, timers, per-exercise settings')
+customExercise();$('newName').value='测试动作';$('muscle').value='胸部';$('machine').value='其他';$('target').value='10 次';createExercise();assert.equal(ex.length,701);assert(browse('测试动作').includes('测试动作'));console.log('PASS: custom movements')
+let legacy={extra:[['test']],plans:{d:{ids:[4,131],custom:{131:{sec:55}}}},done:{d:['131-0','4-1']},fav:[131,2],clock:{i:131}}
+migrate(legacy);migrate(legacy)
+assert.deepEqual(legacy.fav,[700,2]);assert.deepEqual(legacy.done.d,['700-0','4-1']);assert.equal(legacy.clock.i,700);assert.equal(legacy.plans.d.custom[700].sec,55)
+const real=Date.now;let now=real();Date.now=()=>now
+quickRest(120);now+=32000;go(1);tick();assert.equal(remain(),88);assert.equal($('mini').hidden,false)
+pauseClock();now+=60000;assert.equal(remain(),88);adjust(-15);pauseClock();now+=74000;tick();assert(clock.finished);adjust(15);assert.equal(remain(),15);assert(!clock.finished);startClock(0)
+stopwatch('toggle');now+=3500;stopwatch('lap');now+=2300;stopwatch('toggle');assert.equal(elapsed(),5800);assert.equal(watch.laps[0],3500);stopwatch('reset');assert.equal(elapsed(),0)
+Date.now=real;console.log('PASS migration, cross-page countdown, stopwatch')
+let requests=[];window.Coach={ready:()=>true,send:(...data)=>requests.push(data)}
+newMeal(false);meal.img='data:image/jpeg;base64,TEST';aiHub('photo');requestAI();assert.equal(requests[0][2],meal.img)
+aiReply(pending,'{"items":[{"n":"test","g":100,"k":180,"p":20}]}','')
+assert.equal(meal.items.length,0);useProposal();assert.deepEqual(stats(meal.items),[180,20])
+assert.throws(()=>readProposal('{"items":[{"n":"test","g":-5,"k":12,"p":0}]}','photo'))
+assert.throws(()=>readProposal('{"items":[{"id":999,"sets":2,"sec":30,"reps":"10"}]}','plan'))
+date=day(2);aiHub('plan');$('promptAI').value='test';requestAI();assert.equal(requests[1][2],'')
+aiReply(pending,'{"items":[{"id":4,"sets":2,"sec":75,"reps":"12"}]}','');useProposal();assert.deepEqual(plan().ids,[4]);assert.equal(plan().custom[4].sec,75)
+aiHub('coach');$('promptAI').value='test';requestAI();aiReply(pending,'<img src=x onerror=x()>','');assert(!$('sheet').innerHTML.includes('onerror=x()>'))
+aiHub('photo');requestAI();let oldId=pending;closeSheet();aiReply(oldId,'{"items":[{"n":"test","g":100,"k":180,"p":20}]}','');assert.equal(proposal,null)
+console.log('PASS simulated providers, data isolation, validation, review, late response')
+date=day(0);let originalPlan=JSON.stringify(plan());aiMode='plan';proposal=[{id:45,sets:4,sec:90,reps:'8 次'}];assert.throws(()=>useProposal(),/打卡/);assert.equal(JSON.stringify(plan()),originalPlan)
+console.log('PASS: preserve started training')
+assert.deepEqual(costBand([1000,500,0]),[.003,.006])
+assert.deepEqual(costBand([1000,500,1000]),[.00202,.00404])
+assert.equal(costBand([1,1,2]),null)
+assert.equal(costBand(null),null)
+assert(fee([1000,500,0]).includes('0.00300'))
+assert.equal(requests[0].length,3)
+assert.equal(plateFit(60,20,[20,15,10,5]).load[0],20)
+assert.equal(plateFit(59,20,[20,15,10,5]).weight,50)
+assert.deepEqual(plateFit(21,20,[.5,1.25]).load,[.5])
+assert.equal(plateFit(10,20,[5]),null)
+assert.equal(plateFit(50,20,[]).weight,20)
+assert.equal(plateFit(67.5,20,discs).weight,67.5)
+console.log('PASS DeepSeek fees, plate calculator')
+date=day(4);db.plans[key(date)]={name:'测试',ids:[16],sets:2,seconds:90}
+$('loadKg').value='42.5';$('amountDone').value='8';$('units').value='次';$('effort').value='适中'
+let oldWeekly=reviewData().logged
+confirmSet(16,0);assert.equal(recordFor(16,0).kg,42.5);assert.equal(remain(),90);assert.equal(reviewData().logged,oldWeekly+1)
+$('amountDone').value='9';confirmSet(16,0);assert.equal(count(plan()),1);assert.equal(recordFor(16,0).num,9)
+confirmSet(16,1);assert.equal(remain(),0);assert.equal(reviewData().logged,oldWeekly+2)
+toggleSet(16,1);assert.equal(recordFor(16,1),undefined);assert.equal(reviewData().logged,oldWeekly+1)
+date.setDate(date.getDate()+7);assert.equal(historyFor(16)[0].rows[0].num,9);assert(lastHint(16).includes('42.5 kg × 9次'))
+assert.equal(reviewData().logged,0);assert.equal(reviewData().active,0)
+console.log('PASS logs, automatic rest, undo, previous-week history and weekly counts')
+console.log('motion families',Object.keys(families).length)
+let missing=[]
+for(let i=0;i<builtins;i++){
+ if(!familyOf(i)){missing.push(i);continue}
+ let samples=[0,.25,.5,.75,1].map(t=>pose(i,t))
+ assert(samples.every(x=>!/(NaN|undefined|Infinity)/.test(x)),ex[i][0])
+ assert(new Set(samples).size>1,ex[i][0]+' no movement')
+}
+assert.deepEqual(missing,[])
+assert.equal(Object.values(families).flat().length,700)
+assert(bodyMap({背部:7},true).includes('#f8c76c'));assert(bodyMap({胸部:9},false).includes('#ff7c81'))
+db.metrics={'2026-4-3':[67,null,80,null,null,null,null],'2026-3-8':[69,18,81,null,null,null,null]}
+assert.equal(pointsFor(0)[0][1],69);assert.equal(pointsFor(1).length,1);assert(!validMeasures([70,150,null,null,null,null,null]))
+trend(0);heatMap();vault()
+console.log('PASS all movement samples, anatomy heat bins, tracking')
+let p13={ids:[16],name:'胸',sets:2,seconds:90,custom:{16:{sets:2,sec:90,kg:40,reps:'8 次'}}}
+date=new Date(2026,10,20)
+for(const d of ['2026-11-5','2026-11-12']){
+ db.plans[d]=p13;db.done[d]=['16-0','16-1'];db.logs[d]={'16-0':{kg:40,num:8,unit:'次',easy:'适中'},'16-1':{kg:40,num:8,unit:'次',easy:'轻松'}}
+}
+assert.equal(progression(16,p13).next,41);db.logs['2026-11-12']['16-1'].easy='吃力';assert(!progression(16,p13).next)
+console.log('PASS conservative progression')
+;(async()=>{
+ const pw='test-password-do-not-use'
+ const backup=await packBackup(db,pw)
+ assert(!backup.includes('测试动作'))
+ const restored=await unpackBackup(backup,pw)
+ assert.deepEqual(restored.metrics,db.metrics);assert.deepEqual(restored.logs,db.logs)
+ assert(!restored.watch&&!restored.clock)
+ await assert.rejects(unpackBackup(backup,pw+'invalid'))
+ const corrupt=JSON.parse(backup);corrupt.data='ABCD'+corrupt.data.slice(4)
+ await assert.rejects(unpackBackup(JSON.stringify(corrupt),pw))
+ assert.throws(()=>cleanBackup({...db,extra:[['<img>']]}))
+ console.log('PASS encrypted backup, restore, tamper and wrong password protection')
+})().catch(e=>{console.error(e);process.exitCode=1})
