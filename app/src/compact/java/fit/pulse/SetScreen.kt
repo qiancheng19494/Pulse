@@ -30,12 +30,14 @@ class SetScreen : Activity(), View.OnClickListener {
         line.gravity=Gravity.CENTER
         box.addView(line,LinearLayout.LayoutParams(-1,-2))
         val minus=label(line,"−",32f,0xffbfef72.toInt())
+        minus.contentDescription=if(id==1)"减少重量" else "减少次数或秒数"
         minus.id=id
         minus.layoutParams=LinearLayout.LayoutParams(0,-2,1f)
         minus.setOnClickListener(this)
         val value=label(line,"",38f,-1)
         value.layoutParams=LinearLayout.LayoutParams(0,-2,3f)
         val plus=label(line,"+",32f,0xffbfef72.toInt())
+        plus.contentDescription=if(id==1)"增加重量" else "增加次数或秒数"
         plus.id=id+1
         plus.layoutParams=LinearLayout.LayoutParams(0,-2,1f)
         plus.setOnClickListener(this)
@@ -62,6 +64,12 @@ class SetScreen : Activity(), View.OnClickListener {
         weight=row(box,1)
         label(box,intent.getStringExtra("unit"),15f,0xffbdbed5.toInt())
         amount=row(box,3)
+        if(intent.getIntExtra("prevN",0)>0){
+            val copy=label(box,"沿用"+intent.getStringExtra("label")+"  ·  "+intent.getIntExtra("prevKg",0)/100.0+" kg × "+intent.getIntExtra("prevN",0)+intent.getStringExtra("unit"),16f,0xffbcf669.toInt())
+            copy.id=8
+            copy.setBackgroundColor(0xff27312a.toInt())
+            copy.setOnClickListener(this)
+        }
         feel=label(box,"",18f,0xffc6beff.toInt())
         feel?.id=5
         feel?.setOnClickListener(this)
@@ -92,6 +100,7 @@ class SetScreen : Activity(), View.OnClickListener {
             4->reps=Math.min(7200,reps+1)
             5->effort=(effort+1)%4
             6->{v.isEnabled=false;setResult(RESULT_OK,Intent().putExtra("kg",kg).putExtra("n",reps).putExtra("e",effort));finish();return}
+            8->{kg=intent.getIntExtra("prevKg",0);reps=intent.getIntExtra("prevN",1);effort=0}
             7->{finish();return}
         }
         refresh()

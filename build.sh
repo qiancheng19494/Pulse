@@ -12,7 +12,7 @@ OUT=$(mktemp -d build/tmp.XXXXXXXX)
 mkdir -p "$OUT"/{dex,classes}
 sed 's/<manifest /<manifest package="fit.pulse" /' "$SRC/AndroidManifest.xml" > "$OUT/AndroidManifest.xml"
 "$BT/aapt2" compile --dir "$SRC/res" -o "$OUT/res.zip"
-"$BT/aapt2" link -o "$OUT/app.apk" -I "$JAR" --manifest "$OUT/AndroidManifest.xml" --min-sdk-version 26 --target-sdk-version 34 --version-code 20 --version-name 5.6.0-beta -A "$SRC/assets" "$OUT/res.zip"
+"$BT/aapt2" link -o "$OUT/app.apk" -I "$JAR" --manifest "$OUT/AndroidManifest.xml" --min-sdk-version 26 --target-sdk-version 34 --version-code 21 --version-name 6.0.0-rc1 -A "$SRC/assets" "$OUT/res.zip"
 javac -encoding UTF-8 -Xlint:-options --release 8 -cp "$JAR" -d "$OUT/classes" "$SRC/java/fit/pulse/"*.java
 KOTLIN="${KOTLIN_HOME:-/Applications/Android Studio.app/Contents/plugins/Kotlin/kotlinc}"
 "$KOTLIN/bin/kotlinc" app/src/compact/java/fit/pulse/*.kt -classpath "$JAR:$OUT/classes" -language-version 2.2 -jvm-target 1.8 -Xno-param-assertions -Xno-call-assertions -Xno-receiver-assertions -d "$OUT/classes"

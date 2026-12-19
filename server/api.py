@@ -5,6 +5,7 @@ DB=os.getenv('PULSE_DB','pulse.db')
 def init():
     with closing(sqlite3.connect(DB)) as c:
         c.executescript("""
+        CREATE TABLE IF NOT EXISTS goals(a TEXT,b TEXT,week INTEGER,issuer TEXT,target INTEGER,accepted INTEGER,ref TEXT,PRIMARY KEY(a,b));
         CREATE TABLE IF NOT EXISTS weekly(sender TEXT,recipient TEXT,week INTEGER,days INTEGER,cheer INTEGER DEFAULT 0,PRIMARY KEY(sender,recipient));
         CREATE TABLE IF NOT EXISTS invites(owner TEXT PRIMARY KEY, digest BLOB UNIQUE, expires INTEGER);
         CREATE TABLE IF NOT EXISTS pairs(a TEXT,b TEXT,PRIMARY KEY(a,b));
@@ -35,12 +36,39 @@ def process(action,d,token):
             require(u and hmac.compare_digest(check,u[1]),'用户名或密码不正确')
             t=secrets.token_urlsafe(32)
             q('insert into sessions values(?,?,?)',(hashlib.sha256(t.encode()).digest(),name,now+7200))
-            return dict(token=t,admin=bool(u[2]),rev=u[3])
+            return dict(token=t,admin=bool(u[2]),rev=u[3],saved=bool(q('select blob is not null from users where name=?',(name,)).fetchone()[0]))
         sid=hashlib.sha256(token.encode()).digest()
         u=q('select name,admin,rev from users join sessions using(name) where id=?',(sid,)).fetchone()
         require(u,'请重新登录')
         name,admin,rev=u
         if action=='logout': q('delete from sessions where id=?',(sid,))
+        elif action=='manage':
+            op=d.get('op')
+            count=q('select count(*) from sessions where name=?',(name,)).fetchone()[0]
+            if op=='status':
+                return dict(count=count,rev=rev,saved=q('select blob is not null from users where name=?',(name,)).fetchone()[0]==1)
+            require(op in ('others','clear','erase') and d.get('name')==name)
+            password=d.get('password')
+            require(isinstance(password,str) and 10<=len(password)<=100)
+            salt,stored=q('select salt,pw from users where name=?',(name,)).fetchone()
+            require(hmac.compare_digest(secret(password,salt),stored),'登录密码不正确')
+            if op=='others':
+                q('delete from sessions where name=? and id<>?',(name,sid))
+                return dict(count=1)
+            require(type(d.get('rev'))==int and d['rev']==rev,'云端版本已变化，请刷新后确认')
+            if op=='clear':
+                require(q('update users set blob=NULL,rev=rev+1 where name=? and blob is not null',(name,)).rowcount,'没有可删除的快照')
+                return dict(rev=rev+1)
+            require(d.get('confirm')=='注销 '+name,'请核对注销确认文字')
+            require(not admin or q('select count(*) from users where admin=1').fetchone()[0]>1,'请先移交唯一管理员权限')
+            for table in ('weekly','cards'):
+                q('delete from '+table+' where sender=? or recipient=?',(name,name))
+            for table in ('pairs','goals'):
+                q('delete from '+table+' where a=? or b=?',(name,name))
+            q('delete from invites where owner=?',(name,))
+            for table in ('notes','sessions','users'):
+                q('delete from '+table+' where name=?',(name,))
+            return dict(erased=True)
         elif action=='get':
             return dict(rev=rev,blob=q('select blob from users where name=?',(name,)).fetchone()[0])
         elif action=='put':
@@ -67,10 +95,13 @@ def process(action,d,token):
             # Weeks start on Monday in Shanghai. Only the selected recipient can see a shared score.
             week=(now+28800-345600)//604800
             q('delete from weekly where week<>?',(week,))
+            q('delete from goals where week<>?',(week,))
             if op=='board':
+                goals={b if a==name else a:dict(target=t,accepted=bool(active),sent=owner==name,ref=ref)
+                       for a,b,t,active,owner,ref in q('select a,b,target,accepted,issuer,ref from goals where a=? or b=?',(name,name))}
                 scores={a:(b,bool(c1)) for a,b,c1 in q('select sender,days,cheer from weekly where recipient=?',(name,))}
                 sent={a:(b,bool(c1)) for a,b,c1 in q('select recipient,days,cheer from weekly where sender=?',(name,))}
-                return dict(week=week,rows=[dict(name=x,score=scores.get(x),mine=sent.get(x)) for x in sorted(peers(name))])
+                return dict(week=week,rows=[dict(name=x,goal=goals.get(x),score=scores.get(x),mine=sent.get(x)) for x in sorted(peers(name))])
             if op=='list':
                 shared=dict(q('select sender,body from cards where recipient=?',(name,)))
                 sent=dict(q('select recipient,body from cards where sender=?',(name,)))
@@ -97,6 +128,21 @@ def process(action,d,token):
                 return {}
             friend=d.get('friend')
             require(friend in peers(name),'尚未配对')
+            pair=tuple(sorted((name,friend)))
+            if op in ('goal','acceptGoal','endGoal'):
+                require(d.get('week')==week,'已跨周，请刷新')
+                if op=='goal':
+                    target=d.get('target')
+                    require(type(target)==int and 1<=target<=7)
+                    require(q('insert or ignore into goals values(?,?,?,?,?,0,?)',(*pair,week,name,target,secrets.token_hex(8))).rowcount,'已有挑战，请先刷新')
+                else:
+                    ref=d.get('ref')
+                    require(isinstance(ref,str) and len(ref)==16)
+                    if op=='acceptGoal':
+                        require(q('update goals set accepted=1 where a=? and b=? and ref=? and issuer<>? and accepted=0',(*pair,ref,name)).rowcount,'邀请已失效')
+                    else:
+                        require(q('delete from goals where a=? and b=? and ref=?',(*pair,ref)).rowcount,'挑战已失效')
+                return {}
             if op in ('publish','unpublish','cheer'):
                 require(d.get('week')==week,'周榜已刷新，请重新打开')
                 if op=='publish':
@@ -111,6 +157,7 @@ def process(action,d,token):
                     require(q('update weekly set cheer=? where sender=? and recipient=?',(int(d['value']),friend,name)).rowcount,'对方已撤回成绩')
                 return {}
             if op=='remove':
+                q('delete from goals where a=? and b=?',pair)
                 q('delete from weekly where (sender=? and recipient=?) or (sender=? and recipient=?)',(name,friend,friend,name))
                 q('delete from pairs where a=? and b=?',tuple(sorted([name,friend])))
                 q('delete from cards where (sender=? and recipient=?) or (sender=? and recipient=?)',(name,friend,friend,name))
@@ -128,7 +175,7 @@ def process(action,d,token):
         elif action=='admin':
             require(admin,'无权限')
             if isinstance(d.get('id'),int): q('update notes set done=1 where id=?',(d['id'],))
-            return dict(users=q('select count(*) from users').fetchone()[0],synced=q('select count(*) from users where rev>0').fetchone()[0],notes=q('select id,msg from notes where done=0 limit 50').fetchall())
+            return dict(users=q('select count(*) from users').fetchone()[0],synced=q('select count(*) from users where blob is not null').fetchone()[0],notes=q('select id,msg from notes where done=0 limit 50').fetchall())
         else: raise ValueError('未知请求')
         return {}
 limits={}
@@ -146,7 +193,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
-        self.reply({'ok':True,'version':5} if self.path=='/pulse/api/health' else {},200 if self.path=='/pulse/api/health' else 404)
+        self.reply({'ok':True,'version':6} if self.path=='/pulse/api/health' else {},200 if self.path=='/pulse/api/health' else 404)
     def do_POST(self):
         try:
             action=self.path.split('/')[-1]

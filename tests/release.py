@@ -1,0 +1,43 @@
+"""Run after build and before publishing: python3 tests/release.py APK PREVIOUS_APK."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+from zipfile import ZipFile
+
+root = Path(__file__).resolve().parents[1]
+sdk = Path(os.environ.get("ANDROID_HOME", Path.home()/"Library/Android/sdk"))
+tools = sdk/"build-tools"/os.environ.get("BUILD_TOOLS", "36.0.0")
+os.environ.setdefault("JAVA_HOME", "/Applications/Android Studio.app/Contents/jbr/Contents/Home")
+manifest = json.loads((root/"web/release.json").read_bytes())
+
+def verify(path):
+    cert = subprocess.check_output([tools/"apksigner", "verify", "--print-certs", path], text=True)
+    digest = re.findall(r"certificate SHA-256 digest: ([a-fA-F0-9]+)", cert)
+    assert len(digest)==1, "expected a single signing certificate"
+    badging = subprocess.check_output([tools/"aapt2", "dump", "badging", path], text=True)
+    fields = re.search(r"package: name='fit\.pulse' versionCode='(\d+)' versionName='([^']+)'", badging)
+    assert fields and "minSdkVersion:'26'" in badging, "package or minimum SDK mismatch"
+    return digest[0], int(fields[1]), fields[2], badging
+
+if __name__=="__main__":
+    if len(sys.argv)!=3 or not __debug__:
+        sys.exit(__doc__)
+    apk, previous = map(Path, sys.argv[1:])
+    old, last, _, _ = verify(previous)
+    current, code, version, info = verify(apk)
+    assert current==old and code>last, "incompatible upgrade"
+    assert code==manifest["code"] and apk.name==manifest["file"]=="Pulse-"+version.split("-")[0]+".apk"
+    assert hashlib.sha256(apk.read_bytes()).hexdigest()==manifest["sha256"]
+    assert apk.name in (root/"web/index.html").read_text()
+    with ZipFile(apk) as z:
+        assert z.testzip() is None
+        assert z.read("assets/index.html")== (root/"app/src/main/assets/index.html").read_bytes()
+        assert not any(n.endswith((".jks",".pem",".keystore",".db")) for n in z.namelist())
+        dex=z.read("classes.dex")
+        for symbol in (b"setScreen60", b"fit/pulse/SetScreen;", b"fit/pulse/RestScreen;", b"prevKg", b"manage"):
+            assert symbol in dex, symbol
+    print("PASS",version,"upgrade",last,"to",code,"signature, manifest, download, assets and native classes")

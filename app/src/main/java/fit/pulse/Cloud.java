@@ -38,7 +38,7 @@ public final class Cloud {
     }
     void js(String s){host.runOnUiThread(()->{if(!host.isDestroyed())host.web.evaluateJavascript(s,null);});}
     @JavascriptInterface public void post(int id,String action,String body,String token){
-        if(!action.matches("login|register|put|get|logout|note|admin|partners")||body.length()>7210000)return;
+        if(!action.matches("login|register|put|get|logout|note|admin|partners|manage")||body.length()>7210000)return;
         new Thread(()->{
             try{String response=new String(fetch("api/"+action,body,token,7300000),"UTF-8");
                 js("remoteReply("+id+","+JSONObject.quote(response)+")");

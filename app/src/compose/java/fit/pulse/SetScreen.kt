@@ -39,7 +39,12 @@ class SetScreen:ComponentActivity(){
                     Text(intent.getStringExtra("name").orEmpty(),color=Color.White,fontSize=28.sp)
                     Text(intent.getStringExtra("goal").orEmpty(),color=Color.LightGray)
                     Adjust("${load/100.0} kg"){load=(load+it*step).coerceIn(0,200000);kg=load}
-                    Adjust("£count "+intent.getStringExtra("unit").orEmpty()){count=(count+it).coerceIn(1,7200);reps=count}
+                    Adjust("$count "+intent.getStringExtra("unit").orEmpty()){count=(count+it).coerceIn(1,7200);reps=count}
+                    val previous=intent.getIntExtra("prevN",0)
+                    val weight=intent.getIntExtra("prevKg",0)
+                    if(previous>0)TextButton(onClick={load=weight;kg=weight;count=previous;reps=previous;mood=0;effort=0}){
+                        Text("沿用"+intent.getStringExtra("label")+" · "+weight/100.0+" kg × "+previous+intent.getStringExtra("unit"))
+                    }
                     TextButton(onClick={mood=(mood+1)%4;effort=mood}){Text(listOf("感受未填","轻松","适中","吃力")[mood]+" · 点击切换")}
                     Button(onClick={setResult(RESULT_OK,Intent().putExtra("kg",load).putExtra("n",count).putExtra("e",mood));finish()}){Text("记录本组")}
                     TextButton(onClick={finish()}){Text("取消并返回")}

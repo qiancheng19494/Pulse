@@ -1676,10 +1676,10 @@ function petStats(){
 function studio(){
  let {level,days,sets}=petStats()
  let awards=[['初次出击',sets,1],['三日同行',days,3],['百组挑战',sets,100],['吨位突破',Math.round(Object.keys(db.logs).reduce((a,k)=>a+volume(k),0)),1000],['营养日记',db.meals.length,5]]
- modal('律动 · 5.6.0 公测',`<div class="pace pet" onclick="wardrobe40()">${buddy(sets>0)}<small>训练伙伴　LV.${level}</small><h2>${esc(db.pet||'小动')}</h2><p>一起训练了 ${days} 天</p><progress max="15" value="${sets%15}"></progress><small>再练 ${15-sets%15} 组升级</small></div><div class="row micro">${['青柠','蜜桃','冰川','紫莓'].map((x,i)=>`<button onclick="db.theme=${i};save();render();studio()">${i===(db.theme||0)?'✓ ':''}${x}</button>`).join('')}</div><div class="row"><input maxlength="12" id="petName" placeholder="给伙伴起名字"><button class="link" onclick="db.pet=$('petName').value.trim();save();render();studio()">保存</button></div>`+themePanel()+button('账户、加密同步与反馈','account()','secondary gap')+button('检查更新','updatePage()','secondary gap')+'<h2>成就</h2>'+awards.map(([s,n,t])=>`<div class="split"><b>${s}</b><p class="green">${n>=t?'✓ 已解锁':n+' / '+t}</p></div>`).join(''))
+ modal('律动 · 6.0.0 RC1',`<div class="pace pet" onclick="wardrobe40()">${buddy(sets>0)}<small>训练伙伴　LV.${level}</small><h2>${esc(db.pet||'小动')}</h2><p>一起训练了 ${days} 天</p><progress max="15" value="${sets%15}"></progress><small>再练 ${15-sets%15} 组升级</small></div><div class="row micro">${['青柠','蜜桃','冰川','紫莓'].map((x,i)=>`<button onclick="db.theme=${i};save();render();studio()">${i===(db.theme||0)?'✓ ':''}${x}</button>`).join('')}</div><div class="row"><input maxlength="12" id="petName" placeholder="给伙伴起名字"><button class="link" onclick="db.pet=$('petName').value.trim();save();render();studio()">保存</button></div>`+themePanel()+button('账户、加密同步与反馈','account()','secondary gap')+button('检查更新','updatePage()','secondary gap')+'<h2>成就</h2>'+awards.map(([s,n,t])=>`<div class="split"><b>${s}</b><p class="green">${n>=t?'✓ 已解锁':n+' / '+t}</p></div>`).join(''))
 }
 function entry(){
- return `<div class="row micro"><button onclick="studio()">${esc(db.pet||'小动')} · Lv.${petStats().level}　›</button><button onclick="account()">云同步</button><button id="updateBadge" onclick="updatePage()">${available?'发现新版':'5.6.0 β'}</button></div>`
+ return `<div class="row micro"><button onclick="studio()">${esc(db.pet||'小动')} · Lv.${petStats().level}　›</button><button onclick="account()">云同步</button><button id="updateBadge" onclick="updatePage()">${available?'发现新版':'6.0.0 RC1'}</button></div>`
 }
 function toggleModel(btn){btn.textContent=btn.textContent==='暂停'?'播放':'暂停'}
 function model(i,from){
@@ -1735,8 +1735,8 @@ async function task(fn){
 }
 function account(){
  let panel=!profile?`<p>默认只保存在本机。注册只提交用户名和登录凭证，登录后可选择加密同步。请勿使用其他网站的密码。</p><label>用户名<input id="loginName" autocomplete="username" maxlength="24" placeholder="4–24 位英文、数字或下划线"></label><label>密码<input type="password" id="loginPass" maxlength="100" placeholder="至少 10 位"></label><div class="row">${button('登录','loginCloud(false)')}${button('注册','loginCloud(true)','secondary')}</div>`:
- `<p class="green">${esc(profile.name)}　·　云端版本 ${profile.rev}</p><p>上传会用本机记录替换云端快照，包含训练、饮食、照片和身体数据。同步口令独立于登录密码，仅在本机加密解密，遗忘无法恢复。</p><label>同步口令<input type="password" autocomplete="off" id="syncPass" maxlength="120" placeholder="至少 10 位，跨设备使用相同口令"></label>${profile.rev?'':'<label>首次上传请再次输入同步口令<input type="password" autocomplete="off" id="syncAgain" maxlength="120"></label>'}${button('加密上传','syncData(true)')}${button('从云端恢复','syncData(false)','secondary gap')}${button('退出账户','signOut()','secondary gap')}<h2>公测反馈</h2><textarea id="feedback" maxlength="500" placeholder="反馈以明文提交给管理员，请勿填写隐私信息"></textarea>${button('提交反馈','sendNote()')}${profile.admin?button('公测管理','adminPage()','secondary gap'):''}`
- modal('账户与同步',panel+'<p class="sub">退出仅结束登录，本机记录保留。共享设备请使用独立浏览器资料。公测暂无密码找回，请另存文件备份。</p>'+(profile?button('训练搭子','friends40()','secondary gap'):'')+button('本地备份','vault()','secondary gap'),studio)
+ `<p class="green">${esc(profile.name)}　·　云端版本 ${profile.rev}</p><p>上传会用本机记录替换云端快照，包含训练、饮食、照片和身体数据。同步口令独立于登录密码，仅在本机加密解密，遗忘无法恢复。</p><label>同步口令<input type="password" autocomplete="off" id="syncPass" maxlength="120" placeholder="至少 10 位，跨设备使用相同口令"></label>${(profile.saved??profile.rev)?'':'<label>首次上传请再次输入同步口令<input type="password" autocomplete="off" id="syncAgain" maxlength="120"></label>'}${button('加密上传','syncData(true)')}${button('从云端恢复','syncData(false)','secondary gap')}${button('退出账户','signOut()','secondary gap')}<h2>公测反馈</h2><textarea id="feedback" maxlength="500" placeholder="反馈以明文提交给管理员，请勿填写隐私信息"></textarea>${button('提交反馈','sendNote()')}${profile.admin?button('公测管理','adminPage()','secondary gap'):''}`
+ modal('账户与同步',panel+'<p class="sub">退出仅结束登录，本机记录保留。共享设备请使用独立浏览器资料。公测暂无密码找回，请另存文件备份。</p>'+(profile?button('训练搭子','friends40()','secondary gap')+button('账户管理与注销','manage60()','secondary gap'):'')+button('本地备份','vault()','secondary gap'),studio)
 }
 function loginCloud(create){task(async()=>{
  let name=$('loginName').value.trim().toLowerCase(),password=$('loginPass').value
@@ -1744,12 +1744,12 @@ function loginCloud(create){task(async()=>{
  let a=await api(create?'register':'login',{name,password})
  profile={...a,name};account()
 })}
-function signOut(){let p=api('logout');profile=null;account();p.catch(()=>alert('本机已退出，远端会话将到期失效'))}
+function signOut(){let p=api('logout');profile=null;group50=null;manager60=null;account();p.catch(()=>alert('本机已退出，远端会话将到期失效'))}
 function syncData(push){task(async()=>{
  let pw=$('syncPass').value,a=profile,rev=a.rev,snap=JSON.stringify(db)
  if(pw.length<10)throw Error('同步口令至少 10 位')
  if(push){
-  if(rev>0){
+  if(a.saved??(rev>0)){
    const remote=await api('get')
    if(a!==profile||remote.rev!==rev)throw Error('云端已有变化，请重新登录核对')
    try{await unpackBackup(remote.blob,pw)}catch{throw Error('同步口令无法解密上一版本，已阻止覆盖')}
@@ -1760,7 +1760,7 @@ function syncData(push){task(async()=>{
   if(profile!==a)return
   let r=await api('put',{blob,rev})
   if(a!==profile)return
-  a.rev=r.rev;account();alert('已上传版本 '+a.rev)
+  a.rev=r.rev;a.saved=true;account();alert('已上传版本 '+a.rev)
  }else{
   if(remain()||db.watch?.start)throw Error('请先停止计时器')
   let r=await api('get')
@@ -1778,7 +1778,7 @@ function adminPage(id){task(async()=>{
  modal('公测管理','<p>'+r.users+' 个账户 · '+r.synced+' 个云备份</p>'+r.notes.map(n=>card('<p style="overflow-wrap:anywhere">'+esc(n[1])+'</p>'+button('标记处理完成','adminPage('+n[0]+')','secondary'))).join(''),account)
 })}
 function updatePage(){
- modal('版本与更新','<p>律动 5.6.0 β · 训练记录默认保存在本机。</p><div class="deck30"><small>5.6 新功能</small><h2>训练中心</h2><p>私教调整、营养表识别、餐照逐项核对、身体变化与悬浮计时。</p><div class="split"><button onclick="builder29()">定制训练周期 ›</button><button onclick="summary30()">训练复盘 ›</button></div></div>'+(window.Cloud?'<p>启动自动检测版本，更新由安卓系统确认安装。</p>'+button('检查安卓更新','Cloud.check(true)'):'<p>联网打开会自动获取新版。刷新前请保存尚未提交的记录。</p>'+button('刷新网页版','location.reload()')+'<p><a style="color:var(--green)" href="./Pulse-5.6.0.apk">下载 Android 公测版</a></p>'),studio)
+ modal('版本与更新','<p>律动 6.0.0 RC1 · 训练记录默认保存在本机。</p><div class="deck30"><small>6.0 新功能</small><h2>训练中心</h2><p>原生快记一键沿用、双人周挑战、云端会话管理与账户注销。</p><div class="split"><button onclick="builder29()">定制训练周期 ›</button><button onclick="summary30()">训练复盘 ›</button></div></div>'+(window.Cloud?'<p>启动自动检测版本，更新由安卓系统确认安装。</p>'+button('检查安卓更新','Cloud.check(true)'):'<p>联网打开会自动获取新版。刷新前请保存尚未提交的记录。</p>'+button('刷新网页版','location.reload()')+'<p><a style="color:var(--green)" href="./Pulse-5.6.0.apk">下载 Android 公测版</a></p>'),studio)
 }
 function updateFound(){available=true;if($('updateBadge'))$('updateBadge').textContent='发现新版'}
 if(window.Cloud)window.Cloud.check(false)
@@ -2639,7 +2639,7 @@ function tools40(){
  ['身体变化','7、14、28 天周期均值','insight55()'],
  ['组间复盘','实际时长与目标 · 调整下次休息','review52()'],
  ['3D 肌群与恢复','15 区热力 · 7 天与 28 天对比','atlas26()'],
- ['搭子周榜','本周天数 · 自愿分享与鼓励','challenge50()'],
+ ['搭子周榜','双人周挑战 · 自愿分享与鼓励','challenge50()'],
  ['预算选餐','免加热 · 按蛋白质成本筛选','canteen50()'],
  ['桌面与手表','桌面进度 · 手表通知','widgetPage50()'],
  ['训练周期','4 / 6 / 8 周 · 自动安排减量','builder29()'],
@@ -2657,7 +2657,7 @@ function tools40(){
  ].map(([title,note,fn],i)=>line([2,1,0,2,1,3,0,1,2][i],title,note,fn)).join(''))+button('数据与隐私','privacy40()','secondary gap'))
 }
 function privacy40(){
- modal('数据与隐私','<div class="card"><p>训练、饮食和个人设置默认保存在本机。清除应用数据或浏览器存储前，请先备份。</p><p>相机计次在本机处理，离开页面会停止采集。体型照片单独保存在本机，不进入备份。健康连接仅在授权后读取当天汇总，不保存。系统语音识别可能联网。</p><p>加密备份含饮食照片、账本和教练偏好。发送给 DeepSeek 前可编辑摘要。搭子仅收到你确认发送的动作编号、组数及休息秒数，服务器明文保存共享模板，七天后到期。</p></div>'+button('备份与恢复','vault()')+button('管理体型照片','photos40()','secondary gap'),tools40)
+ modal('数据与隐私','<div class="card"><p>训练、饮食和个人设置默认保存在本机。清除应用数据或浏览器存储前，请先备份。</p><p>相机计次在本机处理，离开页面会停止采集。体型照片单独保存在本机，不进入备份。健康连接仅在授权后读取当天汇总，不保存。系统语音识别可能联网。</p><p>加密备份含饮食照片、账本和教练偏好。发送给 DeepSeek 前可编辑摘要。搭子可看到用户名和主动分享的模板、训练天数、鼓励及挑战目标。模板明文保存七天，周数据于下周首次访问搭子服务时清理。解除配对会移除双方分享与挑战。账户管理可退出其他会话、清除快照及注销。已导入其他设备的数据与本机备份不受影响。</p></div>'+button('备份与恢复','vault()')+button('管理体型照片','photos40()','secondary gap'),tools40)
 }
 function strength40(i){
  const p=plan(),ids=[...new Set([...p.ids,...span30(date).moves.map(x=>x[0])])]
@@ -3280,7 +3280,7 @@ function challenge50(){
   group50={owner,rows,...s}
   modal('搭子周榜',`<div class="deck30"><small>每周一重置 · 北京时间</small><h2>本周训练 ${s.days} 天</h2><p>完成至少一组计一天。按本机日期记录，每位搭子单独分享。数据由参与者自行上报。</p></div>`+
   rows.map((r,i)=>card(`<div class="split"><b>${r.score?'#'+(rows.findIndex(a=>a.score?.[0]===r.score[0])+1)+'　':''}${esc(r.name)}</b><strong>${r.score?r.score[0]+' 天':'未分享'}</strong></div><p class="sub">${r.mine?'你向对方分享了 '+r.mine[0]+' 天'+(r.mine[1]?' · 收到鼓励':''):'你尚未向对方分享'}</p>`+
-   (r.score?button(r.score[1]?'取消鼓励':'为搭子加油','act50('+i+',2)','secondary gap'):'')+
+   goalCard60(r,i)+(r.score?button(r.score[1]?'取消鼓励':'为搭子加油','act50('+i+',2)','secondary gap'):'')+
    button(r.mine?'更新我的天数':'分享本周天数','act50('+i+',0)','gap')+
    (r.mine?button('撤回成绩','act50('+i+',1)','link'):'')
   )).join('')+button('配对或管理搭子','friends40()','secondary gap')+button('刷新周榜','challenge50()','link')+'<p class="sub">排名只含向你分享的搭子。成绩和鼓励在服务器明文保存，到下周首次访问榜单或解除配对时清除。</p>',tools40)
@@ -3381,7 +3381,9 @@ function openSet50(){
  const unit=target.includes('秒')?'秒':target.includes('每侧')?'次/侧':'次'
  const kg=Math.round(100*(v.kg||0)),n=+(target.match(/\d+/)?.[0]||1)
  pendingSet50={i,j,k:key(date),unit,before:JSON.stringify(p),day:today()}
- window.Pulse.setScreen50(ex[i][0],count(p)+' / '+totalOf(p)+' 组  ·  当前第 '+(j+1)+' 组','目标 '+target+' · 组间 '+secsOf(p,i)+' 秒',unit,kg,Math.min(7200,Math.max(1,n)),Math.round((step42()||1)*100))
+ const args=[ex[i][0],count(p)+' / '+totalOf(p)+' 组  ·  当前第 '+(j+1)+' 组','目标 '+target+' · 组间 '+secsOf(p,i)+' 秒',unit,kg,Math.min(7200,Math.max(1,n)),Math.round((step42()||1)*100)]
+ if(window.Pulse.setScreen60)window.Pulse.setScreen60(...args,...lastSet60(i,j,unit))
+ else window.Pulse.setScreen50(...args)
 }
 function setResult50(weight,n,e){
  const q=pendingSet50;pendingSet50=null
@@ -3551,6 +3553,86 @@ function insight55(n=7,i=0){
  '<p class="sub">按相邻两个等长周期比较，缺测日不补零。每期至少记录两天才计算差值。折线连接实测点，不能据此判断肌肉或脂肪增减。</p>'+
  button('记录身体数据','measure()')+button('查看单项历史','trend('+i+')','secondary gap'),()=>trend(i))
 }
+
+
+function goalCard60(r,i){
+ const g=r.goal
+ if(!g)return button('发起双人周挑战','invite60('+i+')','secondary gap')
+ const status=g.accepted?'挑战中':g.sent?'等待接受':'搭子邀请你'
+ const both=g.accepted&&r.mine?.[0]>=g.target&&r.score?.[0]>=g.target
+ const meter=(s,x)=>'<p>'+s+' · '+(x?x[0]+' / '+g.target+' 天':'未分享')+'</p><progress style="width:100%;accent-color:var(--green)" max="'+g.target+'" value="'+Math.min(g.target,x?.[0]||0)+'"></progress>'
+ return '<div class="pace"><small>'+(both?'✓ 双人达成':status)+'</small><h3>本周每人练 '+g.target+' 天</h3>'+
+ (g.accepted?meter('我',r.mine)+meter('搭子',r.score)+'<p class="sub">仅用本周已分享的天数，训练后手动更新。</p>':g.sent?'':button('接受挑战','goalAction60('+i+',"acceptGoal")','gap'))+
+ button(g.accepted?'结束挑战':g.sent?'撤回邀请':'拒绝邀请','goalAction60('+i+',"endGoal")','link')+'</div>'
+}
+function invite60(i){
+ const g=group50,r=g?.rows[i]
+ if(!r||g.owner!==profile||r.goal)return challenge50()
+ modal('双人周挑战','<div class="deck30"><small>和 '+esc(r.name)+' 一起</small><h2>这周各练几天？</h2><p>双方达到各自目标即完成。周一北京时间零点重置，已分享的本周成绩也计算在内。</p></div><label>每人目标<select id="days60">'+[1,2,3,4,5,6,7].map(n=>'<option '+(n===3?'selected':'')+' value="'+n+'">'+n+' 天</option>').join('')+'</select></label><p>发起邀请只分享目标，不自动发布训练天数。</p>'+button('发送邀请','goalAction60('+i+',"goal")'),challenge50)
+}
+function goalAction60(i,op){
+ const g=group50,r=g?.rows[i]
+ if(!r||g.owner!==profile||g.week!==score50().week)return challenge50()
+ const d={op,friend:r.name,week:g.week}
+ if(op==='goal')d.target=+$('days60').value
+ else d.ref=r.goal?.ref
+ const msg=op==='goal'?'邀请 '+r.name+' 本周各练 '+d.target+' 天？':op==='acceptGoal'?'接受 '+r.name+' 的挑战？已有分享计入目标，不会自动分享新成绩。':'结束和 '+r.name+' 的挑战或邀请？已分享天数需另行撤回。'
+ if(confirm(msg))task(async()=>{await api('partners',d);if(g.owner===profile)challenge50()})
+}
+let manager60=null
+function manage60(){
+ if(!profile)return account()
+ const owner=profile
+ modal('账户管理','<p id="loading60">正在读取云端状态…</p>',account)
+ const view=$('loading60')
+ task(async()=>{
+  const s=await api('manage',{op:'status'})
+  if(owner!==profile||view!==$('loading60')||$('mask').hidden)return
+  manager60={owner,...s}
+  modal('账户管理','<div class="deck30"><small>'+esc(owner.name)+'</small><h2>'+s.count+' 个有效会话</h2><p>云端快照 · '+(s.saved?'版本 '+s.rev:'暂无')+'</p></div><p>同一台设备可能有多个会话。本机记录和已导出的文件由你保管。</p>'+
+  button('本机加密备份','vault()','secondary gap')+
+  (s.count>1?button('退出其他会话','confirm60("others")','secondary gap'):'')+
+  (s.saved?button('清除云端快照','confirm60("clear")','secondary gap'):'')+
+  button('注销云端账户','confirm60("erase")','danger gap'),account)
+ })
+}
+const labels60={others:'退出其他会话',clear:'清除云端快照',erase:'注销云端账户'}
+function confirm60(op){
+ const m=manager60
+ if(!profile||profile!==m?.owner)return account()
+ const message=op==='others'?'保留当前登录，其他会话需要重新登录。':op==='clear'?'永久删除云端训练快照，保留账号、搭子与本机记录。':'永久删除当前在线数据库中的账号、云端快照、反馈、配对、邀请、挑战和分享，所有会话失效。无法撤回已被搭子导入的数据。不会删除本机记录。'
+ modal(labels60[op],'<p>'+message+'</p><label>账户登录密码<input type="password" autocomplete="off" id="pw60" maxlength="100"></label>'+
+ (op==='erase'?'<label>输入「注销 '+esc(profile.name)+'」确认<input autocomplete="off" id="confirm60"></label>':'')+
+ button('确认'+labels60[op],'execute60("'+op+'")','danger gap')+button('取消','manage60()','secondary gap'),manage60)
+}
+function execute60(op){
+ const m=manager60
+ if(!profile||profile!==m?.owner||m.busy)return
+ const d={op,name:profile.name,password:$('pw60').value,rev:m.rev}
+ if(d.password.length<10)return alert('请输入登录密码')
+ if(op==='erase'){
+  d.confirm=$('confirm60').value.trim()
+  if(d.confirm!=='注销 '+profile.name)return alert('请核对注销确认文字')
+ }
+ if(!confirm('确认对 '+profile.name+' 执行「'+labels60[op]+'」？'+(op==='others'?'':'此操作无法撤销。')))return
+ m.busy=true;$('pw60').value=''
+ task(async()=>{
+  try{
+   const r=await api('manage',d)
+   if(profile!==m.owner)return
+   if(op==='erase'&&r.erased){profile=null;group50=null;manager60=null;account();alert('云端账户已注销，本机记录已保留。')}
+   else if(op==='clear'){profile.rev=r.rev;profile.saved=false;account();alert('云端快照已清除。')}
+   else manage60()
+  }finally{m.busy=false}
+ })
+}
+function lastSet60(i,j,unit){
+ const local=j>0&&has(i,j-1)&&recordFor(i,j-1)
+ const row=local||historyFor(i)[0]?.rows.find(x=>x.j===j)
+ return row&&row.unit===unit&&row.num>=1&&row.num<=7200&&row.kg>=0&&row.kg<=2000?
+ [Math.round(row.kg*100),row.num,local?'上一组':'上次同组']:[0,0,'']
+}
+
 
 if(remain()){tick();if(remain())nativeTimer()}
 render();tick()

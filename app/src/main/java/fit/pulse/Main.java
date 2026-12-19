@@ -69,12 +69,16 @@ public final class Main extends Activity implements ValueCallback<String> {
             runOnUiThread(()->{if(!isDestroyed())WorkoutWidget.publish(Main.this,visible,done,total);});
         }
         @JavascriptInterface public void setScreen50(String title,String progress,String goal,String unit,int kg,int n,int step){
+            setScreen60(title,progress,goal,unit,kg,n,step,0,0,"");
+        }
+        @JavascriptInterface public void setScreen60(String title,String progress,String goal,String unit,int kg,int n,int step,int prevKg,int prevN,String label){
+            if(prevKg<0||prevKg>200000||prevN<0||prevN>7200||label==null||label.length()>10)return;
             if(title==null||title.length()>150||progress==null||progress.length()>100||goal==null||goal.length()>160||unit==null||unit.length()>8||kg<0||kg>200000||n<1||n>7200||step<1||step>1000)return;
             runOnUiThread(()->{
                 if(isDestroyed()||isFinishing())return;
                 Intent in=new Intent().setClassName(Main.this,"fit.pulse.SetScreen")
                     .putExtra("name",title).putExtra("progress",progress).putExtra("goal",goal).putExtra("unit",unit)
-                    .putExtra("kg",kg).putExtra("n",n).putExtra("step",step);
+                    .putExtra("kg",kg).putExtra("n",n).putExtra("step",step).putExtra("prevKg",prevKg).putExtra("prevN",prevN).putExtra("label",label);
                 startActivityForResult(in,95);
             });
         }
