@@ -1,5 +1,11 @@
 # 律动 Pulse 6.0.0 RC1
 
+**记好这一组，休息交给律动。**
+
+一款面向健身房的 Android 训练记录工具，由吴悠开发。700 个动作及变式，支持训练计划、组间计时、饮食记录和搭子周挑战。官网仅提供安卓安装包。
+
+[查看后续升级计划](ROADMAP.md) · [反馈缺少的动作或计时问题](https://github.com/qiancheng19494/Pulse/issues)
+
 [安卓下载页](https://wuyolo.com/pulse/) · [下载 6.0 候选版](https://wuyolo.com/pulse/Pulse-6.0.0.apk) · [GitHub 预发布](https://github.com/qiancheng19494/Pulse/releases/tag/v6.0.0-rc.1)
 
 适用于 Android 8.0 及以上，版本号 21。升级前先导出加密备份，记好备份密码。5.6 用户请直接覆盖安装，卸载会清除本机数据。旧安装包供留档，避免降级覆盖。
@@ -9,6 +15,9 @@
 - **数据与隐私**　查看登录会话数，退出其他设备、删除云端快照或注销账号。敏感操作需要重新验证密码。删除快照后可重新上传。注销会删除在线账号及关联记录，保留本机数据。唯一管理员须先移交权限。
 
 本版为候选版，尚未完成安卓真机覆盖安装、手表联动和 DeepSeek 在线实测。发布前运行 `bash tests/check-all.sh`，并使用 `python3 tests/release.py ../outputs/Pulse-6.0.0.apk ../outputs/Pulse-5.6.0.apk` 核对安装包、签名、下载页及更新清单。
+
+<details>
+<summary>历史版本与开发记录</summary>
 
 ## 历史版本 5.6.0 Beta
 
@@ -283,3 +292,5 @@ macOS 安装 Android Studio、SDK Platform android-37.0、Build Tools 36.0.0 后
 
 ## 3.0.1 公测修订
 动作库筛选标签按内容宽度显示，可横向滑动。
+
+</details>
