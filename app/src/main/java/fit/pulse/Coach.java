@@ -76,7 +76,7 @@ public final class Coach {
                         .put("image_url",new JSONObject().put("url",photo)));
                 payload.put("messages",new JSONArray().put(new JSONObject().put("role","user").put("content",content)));
                 payload.put("max_tokens",1600).put("thinking",new JSONObject().put("type","disabled"));
-                if(!photo.isEmpty())payload.put("response_format",new JSONObject().put("type","json_object"));
+                if(!photo.isEmpty() && !prompt.startsWith("只分析健身内容"))payload.put("response_format",new JSONObject().put("type","json_object"));
                 URL url=new URL("https://api.deepseek.com/chat/completions");
                 con=(HttpsURLConnection)url.openConnection();
                 active=con;

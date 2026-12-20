@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-node tests/run.cjs
 node tests/reload42.cjs
 python3 -B server/test_api.py
 python3 -B server/test_upgrade.py
@@ -13,3 +12,7 @@ classes=$(mktemp -d)
 trap 'rm -rf "$classes"' EXIT
 javac -d "$classes" app/src/main/java/fit/pulse/RestCommand.java tests/RestCommandTest.java
 java -ea -cp "$classes" fit.pulse.RestCommandTest
+
+javac -d "$classes" watch/common/SetCode.java tests/SetCodeTest.java
+java -ea -cp "$classes" SetCodeTest > "$classes/codes.txt"
+PULSE_WRIST_FIXTURES="$classes/codes.txt" node tests/run.cjs

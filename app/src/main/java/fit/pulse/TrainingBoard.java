@@ -142,6 +142,8 @@ final class TrainingBoard {
         option("休息计时器  ›",-3,false);
         option("手表与提醒  ›",-4,false);
         option("下一次训练建议  ›",-5,false);
+        option("导入腕上记录  ›",-7,false);
+        option("律动 8.0  ›",-8,false);
         option("返回摘要",-6,false);
         dialog.show();
     }
