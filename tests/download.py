@@ -13,7 +13,7 @@ class Page(HTMLParser):
   if self.url=='/pulse/':assert tag not in ('iframe','script','object','embed')
 release=json.loads((base/'web/release.json').read_bytes())
 apk='/pulse/'+release['file']
-beta=json.loads((base/'beta92.json').read_bytes())
+beta=json.loads((base/'beta94.json').read_bytes())
 assert beta['code']>release['code'] and '-beta' in beta['version']
 beta_files={
  '/pulse/'+beta['file']:beta['sha256'],
@@ -29,9 +29,9 @@ for path,filename in [('/','home/index.html'),('/pulse/','web/index.html'),('/pu
  if filename.endswith('.html'):
   page=Page();page.url=path;page.links=[];page.feed(b.decode())
   if path=='/':
-   assert page.links==[apk] and b'href="/pulse/#beta"' in b
+   assert b'9.4' in b and page.links==[apk] and b'href="/pulse/#beta"' in b
   else:
-   assert b'9.2' in b and page.links==[apk,*beta_files],page.links
+   assert b'9.4' in b and page.links==[apk,*beta_files],page.links
    assert b'id="beta"' in b and b'href="#beta"' in b
    assert all(h.encode() in b for h in beta_files.values())
  print('PASS',path)
