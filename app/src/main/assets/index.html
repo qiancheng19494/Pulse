@@ -297,6 +297,28 @@ body .top h1{font-size:34px;letter-spacing:-1px;font-weight:750}
 body .pill{min-height:46px;border-radius:24px}
 body nav{-webkit-backdrop-filter:saturate(165%) blur(26px);backdrop-filter:saturate(165%) blur(26px);box-shadow:0 7px 32px #0002}
 @media(prefers-reduced-motion:no-preference){.health90{animation:appear90 .25s ease-out}@keyframes appear90{from{opacity:.5;transform:translateY(4px)}}}
+#training #timer,#immersive #timer{position:sticky;top:68px;max-height:60dvh;overflow:auto;padding:10px 16px 14px;margin:0 0 14px;border-radius:26px;scrollbar-width:none;font-variant-numeric:tabular-nums}
+#timer .digits91{width:100%;display:block;text-align:center;font-size:clamp(50px,min(18vw,11dvh),88px);font-weight:710;line-height:1.12;letter-spacing:-.05em}
+#timer .split small{font-size:15px;overflow-wrap:anywhere}#timer .split button{min-height:42px;flex-shrink:0}
+.track91{height:8px;background:#8883;border-radius:12px;overflow:hidden;margin:10px 0 15px}
+.track91 i{display:block;height:100%;border-radius:12px;background:var(--green)}
+.buttons91{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#timer .buttons91 .pill{min-height:54px;font-weight:650;font-size:17px;margin:0;padding:6px 0}
+#personal91[hidden]{display:none}
+#personal91{padding:16px;margin:12px 0 16px;border-radius:24px;text-align:center}
+#personal91 .split b{font-size:20px;overflow-wrap:anywhere;text-align:left}
+#personal91 .split small{flex:none}
+.grid91{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.grid91 label{font-size:14px;color:var(--dim);margin:0 0 6px}
+.adjust91{background:#8882;border-radius:17px;display:flex;align-items:center}
+.adjust91 input{padding:4px 0;flex:1;min-width:0;width:0;text-align:center;font-weight:650;font-size:23px;color:inherit;background:none;border:0;margin:0}
+.adjust91 button{width:40px;min-height:56px;font-size:24px;color:var(--green);padding:0}
+#hold91{width:100%;min-height:78px;position:relative;overflow:hidden;border-radius:24px;color:#142010;background:#b5fa55;isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-size:23px;font-weight:720;transform:none}
+#hold91:before{content:"";position:absolute;inset:0;background:#5cddaa;transform:scaleX(0);transform-origin:left;z-index:-1}
+#hold91.down91:before{transform:scaleX(1);transition:transform .6s linear}
+#hint91{display:block;margin:10px 0 0}
+@media(max-width:380px){.grid91{grid-template-columns:1fr}.adjust91 button{width:60px;min-height:48px}}
+@media(max-height:530px){#training #timer,#immersive #timer{position:static;max-height:none}}
 </style>
 <div id="float40" hidden><button onclick="adjust(-15)" aria-label="减少15秒">−15</button><button id="mini" hidden></button><button onclick="adjust(15)" aria-label="增加15秒">+15</button></div><div id="yay" role="status"></div><main id="app"></main><nav id="tabs"></nav><div id="mask" hidden><section class="sheet" role="dialog" aria-modal="true" id="sheet"></section></div>
 <input id="camera" type="file" accept="image/*" capture="environment" hidden><input id="album" type="file" accept="image/*" hidden>
@@ -871,8 +893,8 @@ function focusMode(){
  let p=plan(),next=nextSet(p)
  if(!next)return train(true)
  let [i,j]=next,v=p.custom?.[i],prev=recordFor(i,j-1)||historyFor(i)[0]?.rows.find(x=>x.j===j),best=prList(i)[0]
- modal('专注训练',`<div id="immersive"><div id="timer"></div>${music27()}<div class="pace"><small>${count(p)} / ${totalOf(p)} 组　·　${volume()} kg</small><progress value="${count(p)}" max="${totalOf(p)}"></progress><h2>${esc(ex[i][0])}</h2>${marked41(i)}<p>第 ${j+1} / ${setsOf(p,i)} 组　·　${esc(v?.reps||ex[i][3])}</p><div class="big">${v?.kg||prev?.kg||'—'} <small>kg</small></div><p class="sub">${prev?'参考 '+displaySet(prev):'尚无同组参考'}${best?'　最佳 '+displaySet(best):''}</p>${live27()}${suggest(i,p)}${button('记录实绩','editSet('+i+','+j+')')}${button('只打卡 · 不计容量','toggleSet('+i+','+j+');focusMode()','secondary gap')}</div>${setTools(i)}${button('换动作','swap('+i+')','secondary gap')}${button('训练全览','train(true)','secondary gap')}</div>`,()=>train(true))
- tick()
+ modal('专注训练',`<div id="immersive"><div id="timer"></div>${undoButton91()}${card91(true)}${music27()}<div class="pace"><small>${count(p)} / ${totalOf(p)} 组　·　${volume()} kg</small><progress value="${count(p)}" max="${totalOf(p)}"></progress><h2>${esc(ex[i][0])}</h2>${marked41(i)}<p>第 ${j+1} / ${setsOf(p,i)} 组　·　${esc(v?.reps||ex[i][3])}</p><div class="big">${v?.kg||prev?.kg||'—'} <small>kg</small></div><p class="sub">${prev?'参考 '+displaySet(prev):'尚无同组参考'}${best?'　最佳 '+displaySet(best):''}</p>${live27()}${suggest(i,p)}${button('记录实绩','editSet('+i+','+j+')')}${button('只打卡 · 不计容量','toggleSet('+i+','+j+');focusMode()','secondary gap')}</div>${setTools(i)}${button('换动作','swap('+i+')','secondary gap')}${button('训练全览','train(true)','secondary gap')}</div>`,()=>train(true))
+ tick();bind91()
 }
 function restSignals(t){
  if(!t||clock.pause||!clock.end)return
@@ -1352,12 +1374,7 @@ if(!t&&clock.end&&!clock.finished){clock.finished=true;sayRest();if(!window.Puls
 paintTime()
 if(!t&&clock.finished&&$('timePage')&&!$('mask').hidden&&timerMode==='rest'&&$('timePage').querySelector?.('[onclick^="pauseClock"]'))timerPage(timerFromTrain)
 let box=$('timer');if(!box||$('mask').hidden)return
-let visible=clock.total
-let sig=[t,over52(),clock.pause,clock.i,clock.total,visible,!!db.adaptive,key(date)].join('-')
-if(box.signature===sig)return
-box.signature=sig
-box.innerHTML=visible?`<div class="split"><div><small>${clockName()}${clock.bonus?' · 调整 +'+clock.bonus+' 秒':''} · ${clock.pause?'已暂停':t?'组间休息':'休息结束'}</small><strong class="green" style="font-size:32px">${t?shortTime(t):over52()?'已超时 '+shortTime(over52()):'准备下一组'}</strong></div><button class="link" onclick="startClock(0)">${t?'跳过':'关闭'}</button></div><div style="height:4px;background:#474749;border-radius:4px;overflow:hidden"><div style="background:var(--green);width:${100*t/clock.total}%;height:100%"></div></div><div class="row gap">${button('−15 秒','adjust(-15)','secondary')+button(clock.pause?'继续':t?'暂停':'再休息',t?'pauseClock()':'startClock(clock.total,clock.i)')+button('+15 秒','adjust(15)','secondary')}</div>${action52()}${feedback27()}${restTools40()}`:''
-box.style.display=visible?'block':'none'
+paint91(box,t)
 }
 db.logs=db.logs||{}
 const serial=k=>{let [y,m,d]=k.split('-').map(Number);return Date.UTC(y,m-1,d)}
@@ -1682,8 +1699,8 @@ function train(keep=false){
   const title=line(muscleTile(i),esc(ex[i][0]),(v.kg?v.kg+' kg × ':'每组 ')+esc(v.reps||ex[i][3])+' · 查看动作',"lastScroll=$('sheet').scrollTop;detail("+i+",true)")
   return `<div class="card">${title}${marked41(i)}${setTools(i)}${lastHint(i)}${suggest(i,p)}<div class="split"><button class="link" onclick="lastScroll=$('sheet').scrollTop;tune(${i})">${setsOf(p,i)} 组 · 休息 ${secsOf(p,i)} 秒　编辑</button><button class="link" onclick="startClock(${secsOf(p,i)},${i})">计时</button></div>${recordRows(i,p)}</div>`
  }).join('')
- modal(esc(p.name),'<div id="training"><div id="timer"></div>'+controls+(n<total&&window.Pulse?.setScreen50?button('原生快记 · 下一组','openSet50()','secondary gap'):'')+music27()+(n<total?button('进入专注训练','focusMode()','secondary gap'):'')+focusPanel(p,n,total)+'<p class="sub">点右侧圆圈打卡，点组名记录实际重量和次数。</p>'+cards+button('组间复盘','review52(true)','secondary gap')+button(n===total?'查看训练小结':'保存并退出',n===total?'finish30()':'go(tab)')+'</div>')
- tick();$('sheet').scrollTop=lastScroll
+ modal(esc(p.name),'<div id="training"><div id="timer"></div>'+undoButton91()+card91()+controls+(n<total&&window.Pulse?.setScreen50?button('原生快记 · 下一组','openSet50()','secondary gap'):'')+music27()+(n<total?button('进入专注训练','focusMode()','secondary gap'):'')+focusPanel(p,n,total)+'<p class="sub">点右侧圆圈打卡，点组名记录实际重量和次数。</p>'+cards+button('组间复盘','review52(true)','secondary gap')+button(n===total?'查看训练小结':'保存并退出',n===total?'finish30()':'go(tab)')+'</div>')
+ tick();bind91();$('sheet').scrollTop=remain()?0:lastScroll
 }
 function toggleSet(i,j){
  let k=key(date),p=plan(),id=i+'-'+j,undo=has(i,j)
@@ -1706,7 +1723,10 @@ function toggleSet(i,j){
 
 function notificationOption(){return window.Pulse?button('允许锁屏倒计时通知','Pulse.enableNotifications()','secondary gap')+'<p class="sub">请允许应用通知和锁屏显示。系统勿扰、节电设置及强行停止会影响提醒。</p>':'<p class="sub">锁屏通知仅在 Android 安装包中提供。</p>'}
 function timerSettings(){lastScroll=$('sheet').scrollTop;modal('休息提醒','<p class="sub">自适应按本组感受在原定时间上加时。复合动作适中加 15 秒，吃力加 45 秒，其他动作吃力加 30 秒。同动作连续两组吃力再加 15 秒，自动休息上限 900 秒。记录实绩后可在倒计时中更改感受。</p>'+card([['adaptive','自适应组间休息'],['early','还剩 10 秒时振动'],['five41','最后 5 秒逐秒振动（需开启振动）'],['voice','结束时播报下一组目标'],['sound','到时提示音'],['buzz','到时振动']].map(([k,s])=>`<label class="check"><input type="checkbox" ${(k==='sound'||k==='buzz'?db[k]!==false:db[k])?'checked':''} onchange="db['${k}']=this.checked;syncClock()">${s}</label>`).join(''))+notificationOption()+button('返回训练','train(true)'),()=>train(true))}
-setInterval(()=>{if(db.duo42)paint42();if(clock.end&&!clock.pause&&!clock.finished)tick();else if(boardState70)syncBoard71()},250)
+setInterval(()=>{if(db.duo42)paint42()
+ if(clock.end&&!clock.pause&&!clock.finished)tick()
+ else if(boardState70)syncBoard71()
+ else if(clock.finished&&clock.start52&&$('timer')&&!$('mask').hidden)paint91($('timer'),0)},250)
 const mealNames=['早餐','午餐','晚餐','加餐']
 function summary(items){let [k,p]=stats(items);return k+' 千卡 · '+p+' 克蛋白质'}
 function diet(){let a=meals(),[k,p]=stats(a.flatMap(m=>m.items));return head('饮食','newMeal()',6)+calendar()+button('校园七日餐单','menu80()','secondary gap')+button('七日饮食与身体档案','journal70()','secondary gap')+`<div class="card"><small>已记录热量 · 千卡</small><div class="big" style="color:${pink}">${k} <span class="sub" style="display:inline">/ ${db.goals[0]}</span></div><p style="color:${blue}">蛋白质　${p} / ${db.goals[1]} 克</p>${button(icon(3)+' 拍照记饮食','newMeal()')}</div>`+button('按预算选餐 · 每元蛋白质','canteen50()','secondary gap')+card(line(3,'校园三餐','食堂午餐 · 免烹饪早晚餐 · 自定预算','campus()'))+button('校园账本 · 记录实际支出','ledger40()','secondary gap')+heading('餐次记录','手动添加','newMeal(false)')+card(a.map(m=>line(m.img?'<img class="thumb" alt="餐照" src="'+m.img+'">':13,m.type+' · '+stats(m.items)[0]+' 千卡',m.items.map(x=>esc(x.n)+' '+x.g+'g').join('、'),'modify('+m.id+')')).join('')||'<div class="empty">当天还没有饮食记录</div>')+'<p class="sub">按可食部分重量估算，烹调油和酱料需另计。包装食品请以营养标签为准。</p>'}
@@ -1793,10 +1813,10 @@ function petStats(){
 function studio(){
  let {level,days,sets}=petStats()
  let awards=[['初次出击',sets,1],['三日同行',days,3],['百组挑战',sets,100],['吨位突破',Math.round(Object.keys(db.logs).reduce((a,k)=>a+volume(k),0)),1000],['营养日记',db.meals.length,5]]
- modal('律动 · 9.0.0 Beta 1',`<div class="pace pet" onclick="wardrobe40()">${buddy(sets>0)}<small>训练伙伴　LV.${level}</small><h2>${esc(db.pet||'小动')}</h2><p>一起训练了 ${days} 天</p><progress max="15" value="${sets%15}"></progress><small>再练 ${15-sets%15} 组升级</small></div><div class="row micro">${['青柠','蜜桃','冰川','紫莓'].map((x,i)=>`<button onclick="db.theme=${i};save();render();studio()">${i===(db.theme||0)?'✓ ':''}${x}</button>`).join('')}</div><div class="row"><input maxlength="12" id="petName" placeholder="给伙伴起名字"><button class="link" onclick="db.pet=$('petName').value.trim();save();render();studio()">保存</button></div>`+themePanel()+button('账户、加密同步与反馈','account()','secondary gap')+button('检查更新','updatePage()','secondary gap')+'<h2>成就</h2>'+awards.map(([s,n,t])=>`<div class="split"><b>${s}</b><p class="green">${n>=t?'✓ 已解锁':n+' / '+t}</p></div>`).join(''))
+ modal('律动 · 9.1.0 Beta 1',`<div class="pace pet" onclick="wardrobe40()">${buddy(sets>0)}<small>训练伙伴　LV.${level}</small><h2>${esc(db.pet||'小动')}</h2><p>一起训练了 ${days} 天</p><progress max="15" value="${sets%15}"></progress><small>再练 ${15-sets%15} 组升级</small></div><div class="row micro">${['青柠','蜜桃','冰川','紫莓'].map((x,i)=>`<button onclick="db.theme=${i};save();render();studio()">${i===(db.theme||0)?'✓ ':''}${x}</button>`).join('')}</div><div class="row"><input maxlength="12" id="petName" placeholder="给伙伴起名字"><button class="link" onclick="db.pet=$('petName').value.trim();save();render();studio()">保存</button></div>`+themePanel()+button('账户、加密同步与反馈','account()','secondary gap')+button('检查更新','updatePage()','secondary gap')+'<h2>成就</h2>'+awards.map(([s,n,t])=>`<div class="split"><b>${s}</b><p class="green">${n>=t?'✓ 已解锁':n+' / '+t}</p></div>`).join(''))
 }
 function entry(){
- return `<div class="row micro"><button onclick="studio()">${esc(db.pet||'小动')} · Lv.${petStats().level}　›</button><button onclick="account()">云同步</button><button id="updateBadge" onclick="updatePage()">${available?'发现新版':'9.0.0 Beta 1'}</button></div>`
+ return `<div class="row micro"><button onclick="studio()">${esc(db.pet||'小动')} · Lv.${petStats().level}　›</button><button onclick="account()">云同步</button><button id="updateBadge" onclick="updatePage()">${available?'发现新版':'9.1.0 Beta 1'}</button></div>`
 }
 function toggleModel(btn){btn.textContent=btn.textContent==='暂停'?'播放':'暂停'}
 function model(i,from){
@@ -1895,7 +1915,7 @@ function adminPage(id){task(async()=>{
  modal('公测管理','<p>'+r.users+' 个账户 · '+r.synced+' 个云备份</p><p>备份覆盖率 '+(r.users?Math.round(100*r.synced/r.users)+'%':'暂无账户')+' · 当前列表 '+r.notes.length+' 条反馈</p>'+r.notes.map(n=>card('<p style="overflow-wrap:anywhere">'+esc(n[1])+'</p>'+button('标记处理完成','adminPage('+n[0]+')','secondary'))).join(''),account)
 })}
 function updatePage(){
- modal('版本与更新','<p>律动 9.0.0 Beta 1 · Build 26</p><p>开发者 吴悠 · © 2026 律动 Pulse</p><p>训练记录默认保存在本机。</p><div class="deck30"><small>9.0 新功能</small><h2>训练中心</h2><p>健康摘要、蓝牙传组、合并记录、看板连续记组和训练对比。</p><div class="split"><button onclick="builder29()">定制训练周期 ›</button><button onclick="summary30()">训练复盘 ›</button></div></div>'+(window.Cloud?'<p>启动自动检测版本，更新由安卓系统确认安装。</p>'+button('检查安卓更新','Cloud.check(true)'):'<p>联网打开会自动获取新版。刷新前请保存尚未提交的记录。</p>'+button('刷新网页版','location.reload()')+'<p><a style="color:var(--green)" href="./Pulse-5.6.0.apk">下载 Android 公测版</a></p>'),studio)
+ modal('版本与更新','<p>律动 9.1.0 Beta 1 · Build 27</p><p>开发者 吴悠 · © 2026 律动 Pulse</p><p>训练记录默认保存在本机。</p><div class="deck30"><small>9.1 新功能</small><h2>训练中心</h2><p>大号组间歇、按住记组、沿用实绩和超时显示。</p><div class="split"><button onclick="builder29()">定制训练周期 ›</button><button onclick="summary30()">训练复盘 ›</button></div></div>'+(window.Cloud?'<p>启动自动检测版本，更新由安卓系统确认安装。</p>'+button('检查安卓更新','Cloud.check(true)'):'<p>联网打开会自动获取新版。刷新前请保存尚未提交的记录。</p>'+button('刷新网页版','location.reload()')+'<p><a style="color:var(--green)" href="./Pulse-5.6.0.apk">下载 Android 公测版</a></p>'),studio)
 }
 function updateFound(){available=true;if($('updateBadge'))$('updateBadge').textContent='发现新版'}
 if(window.Cloud)window.Cloud.check(false)
@@ -2761,7 +2781,7 @@ function tools40(){
  ['身体变化','7、14、28 天周期均值','insight55()'],
  ['组间复盘','实际时长与目标 · 调整下次休息','review52()'],
  ['3D 肌群与恢复','15 区热力 · 7 天与 28 天对比','atlas26()'],
- ['律动 9.0','腕上训练 · 七日餐单 · 立体示意','hub80()'],
+ ['律动 9.1','腕上训练 · 七日餐单 · 立体示意','hub80()'],
  ['搭子周榜','双人周挑战 · 自愿分享与鼓励','challenge50()'],
  ['预算选餐','免加热 · 按蛋白质成本筛选','canteen50()'],
  ['桌面与手表','桌面进度 · 手表通知','widgetPage50()'],
@@ -2884,7 +2904,7 @@ function clearHealth90(){
 
 // Local camera tracker: choose a saturated marker, calibrate two endpoints, count round trips.
 let cam40=null
-function shutdown40(){stop50();
+function shutdown40(){cancel91();stop50();
  const old=cam40;cam40=null
  if(old){old.stream?.getTracks().forEach(t=>t.stop());if(old.frame)cancelAnimationFrame(old.frame);if(old.video)old.video.srcObject=null}
 }
@@ -3875,10 +3895,10 @@ function catalogPicker70(){
  return '<div class="chips">'+['全部','动作与器械','节奏变式','自建'].map((t,i)=>'<button aria-pressed="'+(scope70===i)+'" class="'+(scope70===i?'on':'')+'" onclick="scope70='+i+';page70=60;render()">'+t+'</button>').join('')+'</div><small>736 个动作及器械变式 · 464 个节奏变式</small><button class="link" onclick="brand70()">品牌索引 ›</button>'
 }
 function quickHub70(){
- return '<div class="hub70">'+button('训练看板','board70()')+button('手表','wrist70()','secondary')+button('周刊','report70()','secondary')+'</div>'+line(2,'律动 9.0','蓝牙传组 · 训练对比 · 七日餐单','hub80()')
+ return '<div class="hub70">'+button('按组训练','train()')+button('手表','wrist70()','secondary')+button('周刊','report70()','secondary')+'</div>'+line(2,'训练看板','原生快记 · 腕上记录 · 训练对比','board70()')+line(2,'律动 9.1','蓝牙传组 · 健康与运动 · 七日餐单','hub80()')
 }
 function restState71(){
- return {end:clock.end||0,seconds:remain(),paused:!!clock.pause,record:!!actual52()&&key(date)===today()}
+ return {end:clock.end||0,seconds:remain()||-over52()||0,paused:!!clock.pause,record:!!actual52()&&key(date)===today()}
 }
 function dismissBoard71(token){
  if(boardState70?.token===token)boardState70=null
@@ -4002,7 +4022,7 @@ function testWrist70(){
 }
 function diagnose70(){
  const a=window.Pulse,n=a?.diagnosticCount?.()??-1
- modal('运行诊断','<div class="card"><p>律动 9.0 Beta 1 · 26</p><p>本机保存　'+(volatile?'失败，请导出备份':'未发现写入错误')+'</p><p>手机通知　'+(a?.alertsAllowed?.()?'允许':'请检查设置')+'</p><p>未捕获异常　'+(n<0?'未启用':n+' 次')+'</p></div><p>仅统计启用后本机 Android 进程的未捕获异常次数。不会保存堆栈或上传数据。关闭时清零。</p>'+
+ modal('运行诊断','<div class="card"><p>律动 9.1 Beta 1 · 27</p><p>本机保存　'+(volatile?'失败，请导出备份':'未发现写入错误')+'</p><p>手机通知　'+(a?.alertsAllowed?.()?'允许':'请检查设置')+'</p><p>未捕获异常　'+(n<0?'未启用':n+' 次')+'</p></div><p>仅统计启用后本机 Android 进程的未捕获异常次数。不会保存堆栈或上传数据。关闭时清零。</p>'+
  (a?.diagnostics?button(n<0?'启用本机异常计数':'关闭并清空计数','Pulse.diagnostics('+(n<0)+');diagnose70()','secondary gap'):'')+button('导出加密备份','vault()','gap')+button('数据与隐私','privacy40()','link'),tools40)
 }
 function weekly70(end=date){
@@ -4263,7 +4283,7 @@ function canUndo90(){
  return undo90&&undo90.owner===db&&undo90.after===stamp90()&&!pendingSet50&&(!undo90.repeat||undo90.clock===clock)
 }
 function snapshot90(k){return {done:db.done[k],logs:db.logs[k],plans:db.plans[k],clock,dbClock:db.clock}}
-function write90(rows,repeat){
+function write90(rows,repeat,inline=false){
  const k=today(),p=plan()
  if(key(date)!==k||pendingSet50||!rows.length||rows.some(r=>!p.ids.includes(r.i)||r.j<0||r.j>=setsOf(p,r.i)||has(r.i,r.j)||recordFor(r.i,r.j)))return
  const old=snapshot90(k),done=[...(old.done||[])],logs={...old.logs}
@@ -4277,7 +4297,8 @@ function write90(rows,repeat){
  if(!save()){restore90(k,old,repeat);return}
  undo90={owner:db,old,repeat,clock,after:stamp90(),label:repeat?'沿用上组':'导入 '+rows.length+' 组'}
  if(repeat){nativeTimer();tick()}
- render();board70()
+ if(!inline){render();board70()}
+ return true
 }
 function restore90(k,old,time){
  for(const name of ['plans','done','logs']){
@@ -4286,14 +4307,15 @@ function restore90(k,old,time){
  }
  if(time){clock=old.clock;db.clock=old.dbClock}
 }
-function undoWrite90(){
+function undoWrite90(inline=false){
  if(!canUndo90())return board70()
  const k=today(),u=undo90,current=snapshot90(k)
  restore90(k,u.old,u.repeat)
  if(!save()){restore90(k,current,u.repeat);return}
  undo90=null
  if(u.repeat){nativeTimer();tick()}
- render();board70()
+ if(!inline){render();board70()}
+ return true
 }
 function afterSet90(p,i,j){
  const b=mate(i,p)
@@ -4316,7 +4338,131 @@ function recap90(){
  modal('单次训练对比','<div class="deck30"><small>'+k+' · '+count(p)+' / '+totalOf(p)+' 组</small><h2>'+volume()+' kg</h2><p>'+note+'</p></div>'+rows+button('下一次训练建议','nextCoach71()')+button('返回看板','board70()','secondary gap'),board70)
 }
 
+// Personal set card: the only writer is the existing guarded training transaction.
+let hold91=null,gesture91=null
+function suggested91(p=plan()){
+ if(key(date)!==today()||pendingSet50)return null
+ const next=nextSet(p)
+ if(!next)return null
+ const [i,j]=next,cfg=p.custom?.[i]||{},target=String(cfg.reps||ex[i][3])
+ if(recordFor(i,j))return null
+ const unit=target.includes('秒')?'秒':target.includes('每侧')?'次/侧':'次'
+ const previous=Array.from({length:j},(_,n)=>j-1-n).filter(n=>has(i,n)).map(n=>recordFor(i,n)).find(r=>r?.unit===unit)
+ const recent=historyFor(i)[0]?.rows.filter(r=>r.unit===unit)||[]
+ const prior=recent.find(r=>r.j===j)||recent[0]
+ const kg=previous?.kg??cfg.kg??prior?.kg??0
+ const num=previous?.num??prior?.num??Number(target.match(/[0-9]+/)?.[0]||1)
+ return {i,j,kg,num,unit,source:previous?'沿用上组':prior?'参考上次':'按计划预填'}
+}
+function card91(immersive=false){
+ const r=suggested91()
+ if(!r){hold91=null;return ''}
+ const {i,j,kg,num,unit,source}=r,p=plan(),b=mate(i,p)
+ const rest=b!=null&&j<setsOf(p,b)&&!has(b,j)||count(p)+1===totalOf(p)?0:secsOf(p,i)
+ hold91={...r,stamp:stamp90(),immersive}
+ const field=(id,title,value,step)=>'<label>'+title+'</label><div class="adjust91"><button aria-label="减少'+title+'" onclick="change91(\''+id+'\',-'+step+')">−</button><input aria-label="'+title+'" type="number" min="'+(id==='kg91'?0:1)+'" step="any" id="'+id+'" inputmode="'+(id==='kg91'?'decimal':'numeric')+'" value="'+value+'" onfocus="this.select()"><button aria-label="增加'+title+'" onclick="change91(\''+id+'\','+step+')">＋</button></div>'
+ return '<div id="personal91" class="card"><div class="split"><b>'+esc(ex[i][0])+'</b><small>第 '+(j+1)+' / '+setsOf(p,i)+' 组</small></div>'+
+ '<div class="grid91"><div>'+field('kg91','重量 kg',kg,step42()||2.5)+'</div><div>'+field('num91',unit,num,1)+'</div></div>'+
+ '<button type="button" id="hold91" aria-label="长按完成一组"><span>按住完成一组</span></button>'+
+ '<small id="hint91" role="status">'+source+' · '+(rest?'完成后休息 '+rest+' 秒':'本组后不自动计时')+'</small></div>'
+}
+function change91(id,n){
+ const field=$(id),kg=id==='kg91'
+ field.value=Math.max(kg?0:1,Math.min(kg?2000:7200,Math.round(((Number(field.value)||0)+n)*100)/100))
+}
+function cancel91(){
+ if(!gesture91)return
+ clearTimeout(gesture91.timer);gesture91.el.classList.remove('down91');gesture91=null
+}
+function bind91(){
+ const el=$('hold91')
+ if(!el||!hold91||!el.isConnected)return
+ const start=(id)=>{
+  if(gesture91||remain()||el.disabled||document.hidden)return
+  const g={id,el,draft:hold91}
+  gesture91=g;el.classList.add('down91')
+  g.timer=setTimeout(()=>{
+   if(gesture91!==g)return
+   cancel91()
+   if(!el.isConnected||$('mask').hidden||document.hidden)return
+   commit91(g.draft)
+  },600)
+ }
+ el.onpointerdown=e=>{
+  if(e.button!==0||!e.isPrimary)return
+  e.preventDefault()
+  try{el.setPointerCapture(e.pointerId)}catch{return}
+  start(e.pointerId)
+ }
+ el.onpointermove=e=>{
+  if(gesture91?.id!==e.pointerId)return
+  const r=el.getBoundingClientRect()
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)cancel91()
+ }
+ el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{
+  if(gesture91?.id!==e.pointerId)return
+  cancel91()
+  if(e.type==='pointerup'&&$('hint91'))$('hint91').textContent='按住 0.6 秒，进度条走满时完成记组'
+ }
+ el.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)start('key')}}
+ el.onkeyup=el.onblur=cancel91
+ el.oncontextmenu=e=>e.preventDefault()
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel91()})
+function commit91(draft){
+ if(!draft||draft!==hold91||key(date)!==today()||pendingSet50||remain())return
+ if(draft.stamp!==stamp90()){train();return alert('计划或实绩有变化，已刷新。请核对后重新长按。')}
+ const {i,j,unit,immersive}=draft
+ if(String(nextSet(plan()))!==i+','+j||recordFor(i,j))return
+ const kg=Number($('kg91').value),num=Number($('num91').value)
+ if($('kg91').value===''||!Number.isFinite(kg)||kg<0||kg>2000||!Number.isInteger(num)||num<1||num>7200)return alert('请检查重量、次数或秒数')
+ hold91=null
+ if(!write90([{i,j,kg,num,unit}],true,true)){hold91=draft;return}
+ if(db.buzz!==false)window.Pulse?.duoBuzz42?.(0)
+ render();if(immersive&&nextSet(plan()))focusMode();else train()
+ celebrate(nextSet(plan())?'已记录第 '+(j+1)+' 组':'训练完成')
+}
+function undoButton91(){
+ return canUndo90()&&undo90.repeat?button('撤销上一组','undo91()','link'):''
+}
+function undo91(){
+ if(!canUndo90())return
+ const immersive=!!$('immersive')?.isConnected
+ if(!undoWrite90(true))return
+ render();if(immersive)focusMode();else train()
+}
+function startNext91(){
+ const r=actual52(),immersive=!!$('immersive')?.isConnected
+ if(r&&key(date)===today())db.rest52=[r,...(db.rest52||[]).filter(x=>x.day!==r.day||x.id!==r.id).slice(0,199)]
+ startClock(0)
+ if(immersive)focusMode();else train()
+}
+function paint91(box,t){
+ const active=!!clock.total,late=over52()
+ const panel=$('personal91')
+ if(panel)panel.hidden=!!t
+ const label=clock.pause?'已暂停':t?'组间休息':late?'已超时':'准备下一组'
+ const sig=JSON.stringify([active,!!t,!!clock.pause,clock.i,clock.group,clock.day,clock.bonus,clock.total,db.adaptive,db.logs[clock.day]?.[clock.group]?.easy,!!undo90,key(date)])
+ if(box.signature!==sig){
+  box.signature=sig
+  box.style.display=active?'block':'none'
+  box.innerHTML=!active?'':'<div class="split"><small>'+esc(clockName())+' · <span id="phase91"></span></small><button class="link" onclick="startClock(0)">'+(t?'跳过':'关闭')+'</button></div>'+
+   '<strong class="digits91" id="digits91" role="timer"></strong><div class="track91"><i id="bar91"></i></div>'+
+   (t?'<div class="buttons91">'+button('−15 秒','adjust(-15)','secondary')+button(clock.pause?'继续':'暂停','pauseClock()')+button('＋15 秒','adjust(15)','secondary')+'</div>':'')+
+   (clock.start52&&clock.day===today()&&Date.now()-clock.start52<=3600000?button('开始下一组 · 记录实际休息','startNext91()','secondary gap'):'')+
+   (t?feedback27()+restTools40():button('再休息一轮','startClock(clock.total,clock.i)','link'))
+ }
+ if(!active)return
+ const digits=$('digits91')
+ if(!digits)return
+ const value=(late&&!t?'+':'')+shortTime(t||late)
+ if(digits.textContent!==value)digits.textContent=value
+ digits.style.color=late&&!t?(document.body.dataset?.light==='true'?'#a04400':'#ff9f0a'):'var(--green)'
+ $('phase91').textContent=label
+ $('bar91').style.width=Math.min(100,100*t/clock.total)+'%'
+}
+
 if(remain()){tick();if(remain())nativeTimer()}
 render();tick()
-if(window.Pulse?.openWorkout?.())board70()
+if(window.Pulse?.openWorkout?.())train()
 </script></html>

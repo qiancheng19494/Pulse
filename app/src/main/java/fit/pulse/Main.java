@@ -64,7 +64,7 @@ public final class Main extends Activity implements ValueCallback<String> {
     @Override protected void onNewIntent(Intent in){
         super.onNewIntent(in);
         if("fit.pulse.WORKOUT".equals(in.getAction()))
-            web.evaluateJavascript("if($('mask').hidden){date=new Date();render();board70()}",null);
+            web.evaluateJavascript("if($('mask').hidden){date=new Date();render();train()}",null);
     }
     private String exportText;
     public final class RestAlert {

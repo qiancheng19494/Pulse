@@ -13,7 +13,7 @@ final class TrainingBoard {
     final Main host;
     final Dialog dialog;
     final LinearLayout column,rest,controls;
-    final TextView timer,pause,begin;
+    final TextView timer,pause,begin,restTitle;
     final Ring ring;
     final int accent,ink,surface,muted;
     int token;
@@ -43,10 +43,15 @@ final class TrainingBoard {
         rest.setOrientation(LinearLayout.VERTICAL);
         rest.setPadding(px(8),px(6),px(8),px(8));
         rest.setBackground(round(surface));
-        timer=label("组间休息",26,ink);
+        restTitle=label("组间休息",16,muted);
+        restTitle.setGravity(Gravity.CENTER);rest.addView(restTitle);
+        timer=label("",60,ink);
+        timer.setMaxLines(1);
+        timer.setAutoSizeTextTypeUniformWithConfiguration(32,68,2,android.util.TypedValue.COMPLEX_UNIT_SP);
+        timer.setFontFeatureSettings("tnum");
         timer.setGravity(Gravity.CENTER);
         timer.setTypeface(Typeface.DEFAULT_BOLD);
-        rest.addView(timer);
+        rest.addView(timer,new LinearLayout.LayoutParams(-1,px(92)));
         controls=new LinearLayout(host);rest.addView(controls);
         control("−15 秒",0);
         pause=control("暂停",1);
@@ -97,7 +102,8 @@ final class TrainingBoard {
         controls.setVisibility(seconds>0?View.VISIBLE:View.GONE);
         begin.setVisibility(record?View.VISIBLE:View.GONE);
         pause.setText(paused?"继续":"暂停");
-        timer.setText(seconds>0?(paused?"已暂停  ":"组间休息  ")+RestState.format(seconds):"休息结束");
+        restTitle.setText(seconds<0?"已超时":paused?"已暂停":seconds==0?"休息结束":"组间休息");
+        timer.setText((seconds<0?"+":"")+RestState.format(Math.abs(seconds)));
     }
     void option(String title,int id,boolean primary){
         TextView t=label(title,17,primary?0xff162010:ink);
@@ -142,12 +148,12 @@ final class TrainingBoard {
         option("单次训练对比  ›",-11,false);
         option("健康与运动  ›",-12,false);
         for(int i=0;i<rows.length();i++)option(rows.getString(i),i,false);
-        option("完整训练与计划  ›",-2,false);
+        option("按组训练 · 长按记组  ›",-2,false);
         option("休息计时器  ›",-3,false);
         option("手表与提醒  ›",-4,false);
         option("下一次训练建议  ›",-5,false);
         option("蓝牙与腕上记录  ›",-7,false);
-        option("律动 9.0  ›",-8,false);
+        option("律动 9.1  ›",-8,false);
         option("返回摘要",-6,false);
         dialog.show();
     }
