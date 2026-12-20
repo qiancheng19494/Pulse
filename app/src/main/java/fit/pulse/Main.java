@@ -60,10 +60,30 @@ public final class Main extends Activity implements ValueCallback<String> {
     @Override protected void onNewIntent(Intent in){
         super.onNewIntent(in);
         if("fit.pulse.WORKOUT".equals(in.getAction()))
-            web.evaluateJavascript("if($('mask').hidden){date=new Date();render();train()}",null);
+            web.evaluateJavascript("if($('mask').hidden){date=new Date();render();board70()}",null);
     }
     private String exportText;
     public final class RestAlert {
+        @JavascriptInterface public void shareInvite(String text){
+            if(text==null||text.trim().isEmpty()||text.length()>240)return;
+            runOnUiThread(()->{
+                if(isFinishing()||isDestroyed())return;
+                Intent invite=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text);
+                try{startActivity(Intent.createChooser(invite,"邀请搭子"));}
+                catch(RuntimeException e){toast("未找到分享应用");}
+            });
+        }
+        @JavascriptInterface public void trainingBoard(String json){
+            if(json==null||json.length()>30000)return;
+            runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())new TrainingBoard(Main.this).show(json);});
+        }
+        @JavascriptInterface public int diagnosticCount(){
+            android.content.SharedPreferences p=getSharedPreferences("diagnostics",0);
+            return p.getBoolean("on",false)?p.getInt("count",0):-1;
+        }
+        @JavascriptInterface public void diagnostics(boolean enabled){
+            getSharedPreferences("diagnostics",0).edit().clear().putBoolean("on",enabled).apply();
+        }
         @JavascriptInterface public void progress50(boolean visible,int done,int total){
             if(done<0||done>total||total>100000)return;
             runOnUiThread(()->{if(!isDestroyed())WorkoutWidget.publish(Main.this,visible,done,total);});
@@ -97,6 +117,9 @@ public final class Main extends Activity implements ValueCallback<String> {
                 startActivityForResult(i,93);
             }catch(Exception e){toast("未安装系统语音识别服务");}});
         }
+        @JavascriptInterface public void recentHeart(){
+            runOnUiThread(()->{if(android.os.Build.VERSION.SDK_INT>=34)Health40.recent(Main.this);else toast("健康连接需要 Android 14 或以上版本");});
+        }
         @JavascriptInterface public void health(){
             runOnUiThread(()->{if(android.os.Build.VERSION.SDK_INT>=34)Health40.ask(Main.this);else toast("健康连接需要 Android 14 或以上版本");});
         }
@@ -121,6 +144,10 @@ public final class Main extends Activity implements ValueCallback<String> {
                 return true;
             }catch(RuntimeException e){return false;}
         }
+        @JavascriptInterface public String wristMode(){return new WatchBridge(Main.this).mode();}
+        @JavascriptInterface public boolean alertsAllowed(){return new WatchBridge(Main.this).allowed();}
+        @JavascriptInterface public void wristSet(String mode){new WatchBridge(Main.this).configure(mode);}
+        @JavascriptInterface public boolean wristTest(){return new WatchBridge(Main.this).alert(true);}
         @JavascriptInterface public void enableNotifications(){
             runOnUiThread(()->{
                 if(android.os.Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0){

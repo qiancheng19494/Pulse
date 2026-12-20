@@ -31,14 +31,24 @@ if __name__=="__main__":
     current, code, version, info = verify(apk)
     assert current=="54f1f6d55a82d39d1742d1b9766a7b57f669608c833f3f35d7161207e1d18d77"
     assert current==old and code>last, "incompatible upgrade"
-    assert code==manifest["code"] and apk.name==manifest["file"]=="Pulse-"+version+"."+str(code)+".apk"
+    beta="-beta" in version
+    if beta:
+        manifest=json.loads((root/"beta.json").read_bytes())
+        assert version==manifest["version"]
+    assert code==manifest["code"] and apk.name==manifest["file"]=="Pulse-"+version.split("-")[0]+"."+str(code)+".apk"
     assert hashlib.sha256(apk.read_bytes()).hexdigest()==manifest["sha256"]
-    assert apk.name in (root/"web/index.html").read_text()
+    if not beta:
+        assert apk.name in (root/"web/index.html").read_text()
+    else:
+        assert json.loads((root/"web/release.json").read_bytes())["code"]<code
     with ZipFile(apk) as z:
         assert z.testzip() is None
         assert z.read("assets/index.html")== (root/"app/src/main/assets/index.html").read_bytes()
         assert not any(n.endswith((".jks",".pem",".keystore",".db")) for n in z.namelist())
         dex=z.read("classes.dex")
+        if beta:
+            for component in (b"TrainingBoard",b"WatchBridge",b"RestCommand",b"Diagnostics"):
+                assert b"fit/pulse/"+component+b";" in dex
         for symbol in (b"setScreen60", b"fit/pulse/SetScreen;", b"fit/pulse/RestScreen;", b"prevKg", b"manage"):
             assert symbol in dex, symbol
     print("PASS",version,"upgrade",last,"to",code,"signature, manifest, download, assets and native classes")

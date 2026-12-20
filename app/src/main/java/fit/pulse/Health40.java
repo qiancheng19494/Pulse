@@ -13,6 +13,26 @@ final class Health40 {
    read(host);
   }catch(Exception e){host.toast("无法打开健康连接");}
  }
+ static void recent(Main host){
+  try{
+   if(host.checkSelfPermission(NAMES[1])!=0){
+    host.toast("请先在健康连接中授权心率读取");return;
+   }
+   Instant now=Instant.now();
+   Instant midnight=LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant();
+   Instant start=now.minusSeconds(900);
+   if(start.isBefore(midnight))start=midnight;
+   TimeInstantRangeFilter range=new TimeInstantRangeFilter.Builder().setStartTime(start).setEndTime(now).build();
+   AggregateRecordsRequest.Builder<Long> b=new AggregateRecordsRequest.Builder<>(range);
+   b.addAggregationType(HeartRateRecord.BPM_AVG);
+   host.getSystemService(HealthConnectManager.class).aggregate(b.build(),host.getMainExecutor(),new OutcomeReceiver<AggregateRecordsResponse<Long>,HealthConnectException>(){
+    public void onError(HealthConnectException e){host.toast("暂未读取到近期心率");}
+    public void onResult(AggregateRecordsResponse<Long> r){
+     if(!host.isDestroyed())host.web.evaluateJavascript("recentHeart70("+r.get(HeartRateRecord.BPM_AVG)+","+now.toEpochMilli()+")",null);
+    }
+   });
+  }catch(RuntimeException e){host.toast("健康连接不可用");}
+ }
  static void read(Main host){
   try{
    java.time.Instant start=LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant();

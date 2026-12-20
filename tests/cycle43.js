@@ -51,8 +51,8 @@
  assert.equal(db.plans[past(3)].custom[16].kg,40)
  db.done[k]=['19-0'];assert.equal(assess43(plan()).length,0)
  const legacy={version:4,extra:[['私有动作']],plans:{},done:{},logs:{},fav:[639,640],learn28:[640],gym28:{640:{brand:'X'}},other41:[{marks:{640:{brand:'Y'}}}]}
- migrate(legacy);migrate(legacy);assert.deepStrictEqual(legacy.fav,[639,700])
- assert.equal(legacy.other41[0].marks[700].brand,'Y')
+ migrate(legacy);migrate(legacy);assert.deepStrictEqual(legacy.fav,[639,1200])
+ assert.equal(legacy.other41[0].marks[1200].brand,'Y')
  db=JSON.parse(original)
  console.log('PASS 4.3',count43,'cycles, fatigue, late edits, selected loads, retained dates and v4 migration')
 }

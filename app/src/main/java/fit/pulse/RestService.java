@@ -13,8 +13,9 @@ public final class RestService extends Service {
     private boolean ready;
     private long deadline;
     private Intent current;
+    private String nonce;
     private PendingIntent action(String cmd){
-        Intent in=new Intent(this,RestService.class).setAction(cmd).putExtra("stamp",deadline);
+        Intent in=new Intent(this,RestService.class).setAction(cmd).setData(android.net.Uri.parse("pulse:rest/"+nonce)).putExtra("stamp",deadline);
         return PendingIntent.getService(this,cmd.hashCode(),in,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
     }
     private void vibrateShort(){
@@ -47,17 +48,19 @@ public final class RestService extends Service {
         if(in==null){stopSelf();return START_NOT_STICKY;}
         String cmd=in.getAction();
         if(cmd!=null){
-            if(current==null||deadline<=System.currentTimeMillis()){stopSelf();return START_NOT_STICKY;}
-            if(in.getLongExtra("stamp",0)!=deadline)return START_NOT_STICKY;
+            if(current==null){stopSelf();return START_NOT_STICKY;}
+            if(!("pulse:rest/"+nonce).equals(in.getDataString()))return START_NOT_STICKY;
             long now=System.currentTimeMillis();
-            long next="skip".equals(cmd)?0:"shorter".equals(cmd)?Math.max(now+1000,deadline-15000):Math.min(deadline+15000,now+1800000);
+            long next=RestCommand.apply(cmd,in.getLongExtra("stamp",0),deadline,now);
+            if(next<0||next==deadline)return START_NOT_STICKY;
             SharedPreferences prefs=getSharedPreferences("rest",0);
             String prev=prefs.getString("delta","");
             String base=prev.endsWith(","+deadline)?prev.split(",")[0]:Long.toString(deadline);
             prefs.edit().putLong("active",next).putString("delta",base+","+next).apply();
-            if(next==0){release();stopSelf();return START_NOT_STICKY;}
+            if(next==0){current=null;deadline=0;new WatchBridge(this).clear();release();stopSelf();return START_NOT_STICKY;}
             in=new Intent(current).putExtra("end",next);
         }
+        nonce=java.util.UUID.randomUUID().toString();
         current=new Intent(in);
         release();
         boolean voice=in.getBooleanExtra("voice",false);
@@ -86,12 +89,11 @@ public final class RestService extends Service {
           .addAction(new Notification.Action.Builder((android.graphics.drawable.Icon)null,"−15 秒",action("shorter")).build())
           .setWhen(deadline).setShowWhen(true).setUsesChronometer(true)
           .setChronometerCountDown(true).setOngoing(true);
-        Notification.WearableExtender wearable=new Notification.WearableExtender();
-        wearable.addAction(new Notification.Action.Builder((android.graphics.drawable.Icon)null,"＋15 秒",action("extend")).build());
-        wearable.addAction(new Notification.Action.Builder((android.graphics.drawable.Icon)null,"跳过",action("skip")).build());
-        b.setLocalOnly(false).extend(wearable);
+        b.setLocalOnly(true);
         if(Build.VERSION.SDK_INT>=31)b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
         startForeground(ID,b.build());
+        WatchBridge wrist=new WatchBridge(this);
+        wrist.mirror(deadline,action("extend"),action("shorter"),action("skip"));
         lock=getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"Pulse:Rest");
         lock.acquire(millis+4200);
         if(voice)handler.postDelayed(this::lowerMusic,Math.max(0,millis-10000));
@@ -117,12 +119,11 @@ public final class RestService extends Service {
                 tone=new ToneGenerator(AudioManager.STREAM_NOTIFICATION,80);
                 tone.startTone(ToneGenerator.TONE_PROP_ACK,500);
             }catch(RuntimeException ignored){}
-            try{
-                manager.notify(ID,b.setActions().setContentTitle("休息结束").setContentText("准备下一组").setUsesChronometer(false).setShowWhen(false).build());
-            }catch(SecurityException ignored){}
+            nonce=null;
+            wrist.alert(false);
             handler.postDelayed(()->stopSelf(),voice?3600:1600);
         },millis);
         return START_NOT_STICKY;
     }
-    @Override public void onDestroy(){release();if(speech!=null){speech.shutdown();speech=null;}stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
+    @Override public void onDestroy(){new WatchBridge(this).clear();release();if(speech!=null){speech.shutdown();speech=null;}stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
 }
