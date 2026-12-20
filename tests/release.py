@@ -33,7 +33,7 @@ if __name__=="__main__":
     assert current==old and code>last, "incompatible upgrade"
     beta="-beta" in version
     if beta:
-        manifest=json.loads((root/("beta91.json" if code==27 else "beta9.json" if code==26 else "beta.json")).read_bytes())
+        manifest=json.loads((root/("beta92.json" if code==28 else "beta91.json" if code==27 else "beta9.json" if code==26 else "beta.json")).read_bytes())
         assert version==manifest["version"]
     assert code==manifest["code"] and apk.name==manifest["file"]=="Pulse-"+version.split("-")[0]+"."+str(code)+".apk"
     assert hashlib.sha256(apk.read_bytes()).hexdigest()==manifest["sha256"]

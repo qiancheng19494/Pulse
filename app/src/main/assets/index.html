@@ -319,6 +319,40 @@ body nav{-webkit-backdrop-filter:saturate(165%) blur(26px);backdrop-filter:satur
 #hint91{display:block;margin:10px 0 0}
 @media(max-width:380px){.grid91{grid-template-columns:1fr}.adjust91 button{width:60px;min-height:48px}}
 @media(max-height:530px){#training #timer,#immersive #timer{position:static;max-height:none}}
+.auth92{--fill92:#29292c;--track92:#101012;--tab92:#424246;--blue92:#67b4ff;--error92:#ff8079;--line92:#82828b55;max-width:416px;margin:auto;text-align:center}
+body[data-light=true] .auth92{--fill92:#fff;--track92:#e3e3e9;--tab92:#fff;--blue92:#005fc7;--error92:#bc2423}
+.auth92 header{padding:6px 0 20px}
+.auth92 header>svg,.auth92 .avatar92{display:block;margin:0 auto 14px;width:70px;height:70px;border-radius:18px;box-shadow:0 6px 18px #0002}
+.auth92 .avatar92{border-radius:50%;background:linear-gradient(#84baff,#3261d6);color:white;font:bold 34px/70px system-ui}
+.auth92 h2{margin:0;font-size:28px;letter-spacing:-.6px;line-height:1.3;overflow-wrap:anywhere}
+.auth92 p{margin:7px 0 0;color:var(--dim);font-size:14px;line-height:1.55}
+.auth92 .modes92{display:flex;background:var(--track92);padding:3px;border-radius:15px;margin-bottom:16px}
+.modes92 button{flex:1;border-radius:12px;font-size:16px;font-weight:600}
+.modes92 button[aria-pressed=true]{background:var(--tab92);box-shadow:0 1px 5px #0002}
+.auth92 .group92{background:var(--fill92);border-radius:19px;padding:0 12px;text-align:left}
+.auth92 .field92{display:flex;align-items:center;gap:10px;padding-left:4px;color:var(--dim)}
+.auth92 .field92:focus-within{color:var(--blue92)}
+.auth92 .field92+div,.auth92 .group92>button+button{border-top:1px solid var(--line92)}
+#sheet .auth92 .field92 input{min-width:0;flex:1;background:transparent;color:var(--text92,white);padding:0;margin:0;height:56px;outline:none;font-size:17px;border-radius:0}
+body[data-light=true] .auth92{--text92:#17171a}
+.auth92 .field92 input:focus{box-shadow:inset 0 -2px var(--blue92)}
+.auth92 .field92 input[aria-invalid=true]{box-shadow:inset 0 -2px var(--error92)}
+.field92 button{display:grid;place-items:center;margin-right:-6px}
+.field92 button[aria-pressed=true]{color:var(--blue92)}
+.field92 button[aria-pressed=true] path:last-child{display:none}
+.auth92 .hint92,.auth92 #error92{text-align:left;font-size:13px;margin:10px 5px}
+.auth92 #error92{color:var(--error92)}
+.auth92 #error92:empty{display:none}
+.auth92 .primary92{width:100%;background:#0769da;color:white;font-size:18px;font-weight:600;border-radius:26px;min-height:52px;margin:10px 0 4px}
+.auth92 .primary92:disabled{opacity:.65}
+.auth92 .local92,.auth92 summary{color:var(--blue92);font-size:15px;cursor:pointer;line-height:44px;list-style:none}
+.auth92 details{border-top:1px solid var(--line92);margin-top:8px}
+.auth92 details p{margin:0 0 8px;text-align:left}
+.auth92 .group92>button{display:block;text-align:left;width:100%;border-radius:0;min-height:52px;padding:0 5px}
+.auth92 .group92>button:after{content:'›';float:right;color:var(--dim)}
+.auth92 .danger92{color:var(--error92);margin-top:10px}
+@media(max-height:650px){.auth92 header{padding:0 0 12px}.auth92 header>svg{display:none}.auth92 h2{font-size:23px}}
+@media(prefers-reduced-motion:no-preference){.auth92 form{animation:enter92 .2s ease-out}@keyframes enter92{from{opacity:.35;transform:translateY(5px)}}}
 </style>
 <div id="float40" hidden><button onclick="adjust(-15)" aria-label="减少15秒">−15</button><button id="mini" hidden></button><button onclick="adjust(15)" aria-label="增加15秒">+15</button></div><div id="yay" role="status"></div><main id="app"></main><nav id="tabs"></nav><div id="mask" hidden><section class="sheet" role="dialog" aria-modal="true" id="sheet"></section></div>
 <input id="camera" type="file" accept="image/*" capture="environment" hidden><input id="album" type="file" accept="image/*" hidden>
@@ -996,7 +1030,7 @@ function go(i){
 function render(){widget50();stylePulse();$('app').innerHTML=(volatile?'<p class="danger">本机存储不可用，记录可能丢失</p>':'')+[home,library,plans,diet][tab]();$('tabs').style.setProperty?.('--slot71',tab*100+'%');$('tabs').innerHTML=['摘要','动作','计划','饮食'].map((s,i)=>`<button aria-current="${tab===i?'page':'false'}" class="${tab===i?'on':''}" onclick="go(${i})">${icon(i,25)}${s}</button>`).join('')}
 let backFn=null
 function modal(title,body,back=null,keep=false){shutdown40();let scroll=keep?$('sheet').scrollTop:0;backFn=back;$('mask').hidden=false;document.body.style.overflow='hidden';$('sheet').innerHTML=`<div class="bar"><b>${title}</b><button class="circle" aria-label="关闭" onclick="dismiss()">${icon(5,19)}</button></div>`+body;$('sheet').scrollTop=scroll}
-function closeSheet(){shutdown40();pending=0;source54=null;$('mask').hidden=true;document.body.style.overflow='';backFn=null}
+function closeSheet(){shutdown40();if($('sheet').querySelector?.('.auth92'))$('sheet').innerHTML='';pending=0;source54=null;$('mask').hidden=true;document.body.style.overflow='';backFn=null}
 function dismiss(){if(backFn){if(pending)pending=0;backFn()}else closeSheet()}
 function androidBack(){if(!$('mask').hidden)dismiss();else if(tab)go(0);else return false;return true}
 $('mask').onclick=e=>{if(e.target===$('mask'))dismiss()}
@@ -1813,10 +1847,10 @@ function petStats(){
 function studio(){
  let {level,days,sets}=petStats()
  let awards=[['初次出击',sets,1],['三日同行',days,3],['百组挑战',sets,100],['吨位突破',Math.round(Object.keys(db.logs).reduce((a,k)=>a+volume(k),0)),1000],['营养日记',db.meals.length,5]]
- modal('律动 · 9.1.0 Beta 1',`<div class="pace pet" onclick="wardrobe40()">${buddy(sets>0)}<small>训练伙伴　LV.${level}</small><h2>${esc(db.pet||'小动')}</h2><p>一起训练了 ${days} 天</p><progress max="15" value="${sets%15}"></progress><small>再练 ${15-sets%15} 组升级</small></div><div class="row micro">${['青柠','蜜桃','冰川','紫莓'].map((x,i)=>`<button onclick="db.theme=${i};save();render();studio()">${i===(db.theme||0)?'✓ ':''}${x}</button>`).join('')}</div><div class="row"><input maxlength="12" id="petName" placeholder="给伙伴起名字"><button class="link" onclick="db.pet=$('petName').value.trim();save();render();studio()">保存</button></div>`+themePanel()+button('账户、加密同步与反馈','account()','secondary gap')+button('检查更新','updatePage()','secondary gap')+'<h2>成就</h2>'+awards.map(([s,n,t])=>`<div class="split"><b>${s}</b><p class="green">${n>=t?'✓ 已解锁':n+' / '+t}</p></div>`).join(''))
+ modal('律动 · 9.2.0 Beta 1',`<div class="pace pet" onclick="wardrobe40()">${buddy(sets>0)}<small>训练伙伴　LV.${level}</small><h2>${esc(db.pet||'小动')}</h2><p>一起训练了 ${days} 天</p><progress max="15" value="${sets%15}"></progress><small>再练 ${15-sets%15} 组升级</small></div><div class="row micro">${['青柠','蜜桃','冰川','紫莓'].map((x,i)=>`<button onclick="db.theme=${i};save();render();studio()">${i===(db.theme||0)?'✓ ':''}${x}</button>`).join('')}</div><div class="row"><input maxlength="12" id="petName" placeholder="给伙伴起名字"><button class="link" onclick="db.pet=$('petName').value.trim();save();render();studio()">保存</button></div>`+themePanel()+button('账户、加密同步与反馈','account()','secondary gap')+button('检查更新','updatePage()','secondary gap')+'<h2>成就</h2>'+awards.map(([s,n,t])=>`<div class="split"><b>${s}</b><p class="green">${n>=t?'✓ 已解锁':n+' / '+t}</p></div>`).join(''))
 }
 function entry(){
- return `<div class="row micro"><button onclick="studio()">${esc(db.pet||'小动')} · Lv.${petStats().level}　›</button><button onclick="account()">云同步</button><button id="updateBadge" onclick="updatePage()">${available?'发现新版':'9.1.0 Beta 1'}</button></div>`
+ return `<div class="row micro"><button onclick="studio()">${esc(db.pet||'小动')} · Lv.${petStats().level}　›</button><button onclick="account()">账户与同步</button><button id="updateBadge" onclick="updatePage()">${available?'发现新版':'9.2.0 Beta 1'}</button></div>`
 }
 function toggleModel(btn){btn.textContent=btn.textContent==='暂停'?'播放':'暂停'}
 function model(i,from){
@@ -1851,8 +1885,8 @@ function model(i,from){
 
 let profile=null,available=false,remoteId=0,waiting=new Map()
 function remoteReply(id,s){waiting.get(id)?.(s);waiting.delete(id)}
-async function api(action,data={}){
- const body=JSON.stringify(data),token=profile?.token||''
+async function api(action,data={},token=profile?.token||''){
+ const body=JSON.stringify(data)
  if(body.length>7200000)throw Error('备份过大，请改用文件导出')
  let r
  try{
@@ -1870,17 +1904,82 @@ async function api(action,data={}){
 async function task(fn){
  try{await fn()}catch(e){alert(e.message||'操作失败')}
 }
-function account(){
- let panel=!profile?`<p>默认只保存在本机。注册只提交用户名和登录凭证，登录后可选择加密同步。请勿使用其他网站的密码。</p><label>用户名<input id="loginName" autocomplete="username" maxlength="24" placeholder="4–24 位英文、数字或下划线"></label><label>密码<input type="password" id="loginPass" maxlength="100" placeholder="至少 10 位"></label><div class="row">${button('登录','loginCloud(false)')}${button('注册','loginCloud(true)','secondary')}</div>`:
- `<p class="green">${esc(profile.name)}　·　云端版本 ${profile.rev}</p><p>上传会用本机记录替换云端快照，包含训练、饮食、照片和身体数据。同步口令独立于登录密码，仅在本机加密解密，遗忘无法恢复。</p><label>同步口令<input type="password" autocomplete="off" id="syncPass" maxlength="120" placeholder="至少 10 位，跨设备使用相同口令"></label>${(profile.saved??profile.rev)?'':'<label>首次上传请再次输入同步口令<input type="password" autocomplete="off" id="syncAgain" maxlength="120"></label>'}${button('加密上传','syncData(true)')}${button('从云端恢复','syncData(false)','secondary gap')}${button('退出账户','signOut()','secondary gap')}<h2>公测反馈</h2><textarea id="feedback" maxlength="500" placeholder="反馈以明文提交给管理员，请勿填写隐私信息"></textarea>${button('提交反馈','sendNote()')}${profile.admin?button('公测管理','adminPage()','secondary gap'):''}`
- modal('账户与同步',panel+'<p class="sub">退出仅结束登录，本机记录保留。共享设备请使用独立浏览器资料。公测暂无密码找回，请另存文件备份。</p>'+(profile?button('训练搭子','friends40()','secondary gap')+button('账户管理与注销','manage60()','secondary gap'):'')+button('本地备份','vault()','secondary gap'),studio)
+function field92(id,label,kind){
+ const user=kind==='username'
+ const glyph=path=>`<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">${path}</svg>`
+ const symbol=user?'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2Z"/>':'<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>'
+ const eye=glyph('<path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/>')
+ return `<div class="field92">${glyph(symbol)}<input id="${id}" type="${user?'text':'password'}" autocomplete="${kind}" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="${label}" placeholder="${label}" aria-describedby="${kind==='off'?'hint92':'hint92 error92'}"  required>${user?'':`<button type="button" aria-label="显示${label}" aria-pressed="false" onclick="reveal92(this)">${eye}</button>`}</div>`
 }
-function loginCloud(create){task(async()=>{
- let name=$('loginName').value.trim().toLowerCase(),password=$('loginPass').value
- if(!/^[a-z0-9_]{4,24}$/.test(name)||password.length<10)throw Error('请检查用户名格式和密码长度')
- let a=await api(create?'register':'login',{name,password})
- profile={...a,name};account()
-})}
+function reveal92(btn){
+ const input=btn.previousElementSibling,show=input.type==='password'
+ input.type=show?'text':'password'
+ btn.setAttribute('aria-pressed',String(show))
+}
+function auth92(create=false,name=''){
+ const logo='<svg aria-hidden="true" viewBox="0 0 96 96"><rect width="96" height="96" rx="24" fill="#101014"/><g stroke-width="9" stroke-linecap="round" fill="none"><path stroke="#b4fa38" d="M48 14A34 34 0 1 1 16 36"/><path stroke="#ff426b" d="M48 26A22 22 0 1 1 26 48"/><path stroke="#45dafa" d="M48 38A10 10 0 1 1 43 57"/></g></svg>'
+ modal('律动 Pulse',`<section class="auth92">
+ <header>${logo}<h2>${create?'创建律动账户':'欢迎回来'}</h2><p>训练记录留在本机，登录后可选择加密同步。</p></header>
+ <div class="modes92" role="group" aria-label="账户操作">
+ ${['登录','注册'].map((label,i)=>`<button aria-pressed="${create===!!i}" onclick="if(!this.disabled && this.getAttribute('aria-pressed')==='false')auth92(${!!i},$('loginName').value)">${label}</button>`).join('')}
+ </div>
+ <form id="form92" novalidate onsubmit="event.preventDefault();loginCloud(${create})" oninput="error92(this)">
+ <div class="group92">${field92('loginName','用户名','username')}${field92('loginPass','密码',create?'new-password':'current-password')}${create?field92('confirm92','确认密码','new-password'):''}</div>
+ <p id="hint92" class="hint92">${create?'用户名为 4–24 位字母、数字或下划线。密码为 10–100 个字符，请勿复用其他网站的密码。公测暂不支持找回密码。':'用户名不区分大小写。请输入登录密码，非同步口令。'}</p>
+ <p id="error92" role="alert"></p>
+ <button class="primary92" type="submit">${create?'创建账户':'登录'}</button>
+ </form>
+ <button class="local92" onclick="closeSheet()">继续在本机使用</button>
+ <details><summary>账户与数据帮助</summary><p>公测暂不支持找回密码。注册仅提交用户名和密码。登录不会自动上传或覆盖记录。同步口令单独设置，遗忘后无法解密云端备份。</p>${button('本地备份','vault()','secondary')}</details></section>`,studio)
+ $('loginName').value=name
+}
+function error92(form,message='',field){
+ $('error92').textContent=message
+ for(const input of form.querySelectorAll('input'))input.setAttribute('aria-invalid',String(input===field))
+ field?.focus()
+}
+async function loginCloud(create){
+ const form=$('form92')
+ if(!form||form.dataset.busy)return
+ const user=$('loginName'),pass=$('loginPass'),name=user.value.trim().toLowerCase(),password=pass.value
+ if(!/^[a-z0-9_]{4,24}$/.test(name))return error92(form,'用户名需为 4–24 位英文字母、数字或下划线。',user)
+ const n=Array.from(password).length
+ if(n<10||n>100)return error92(form,'密码需为 10–100 个字符。',pass)
+ if(create&&$('confirm92').value!==password)return error92(form,'两次输入的密码不同，请重新确认。',$('confirm92'))
+ error92(form)
+ const submit=form.querySelector('button[type=submit]'),label=submit.textContent
+ const controls=form.parentElement.querySelectorAll('.modes92 button,form button,form input')
+ const active=()=>form===$('form92')&&!$('mask').hidden
+ form.dataset.busy='1'
+ controls.forEach(el=>el.disabled=true)
+ submit.textContent=create?'正在创建…':'正在登录…'
+ try{
+  const a=await api(create?'register':'login',{name,password})
+  if(!active()){if(a.token)api('logout',{},a.token).catch(()=>{});return}
+  profile={...a,name}
+  account()
+ }catch(e){
+  if(active())error92(form,e.message||'连接失败，请稍后再试。')
+ }finally{
+  delete form.dataset.busy
+  controls.forEach(el=>el.disabled=false)
+  submit.textContent=label
+ }
+}
+function account(){
+ if(!profile)return auth92()
+ const action=(label,fn,cls='')=>`<button class="${cls}" onclick="${fn}">${label}</button>`
+ const saved=profile.saved??profile.rev>0
+ modal('账户与同步',`<section class="auth92">
+ <header><div class="avatar92">${esc(profile.name[0].toUpperCase())}</div><h2>${esc(profile.name)}</h2><p>${saved?'云端版本 '+profile.rev:'尚无云端备份'} · 手动同步</p></header>
+ <div class="group92">${field92('syncPass','同步口令','off')}${saved?'':field92('syncAgain','确认同步口令','off')}</div>
+ <p class="hint92" id="hint92">口令至少 10 位，独立于登录密码，仅在本机加解密。跨设备需使用相同口令，遗忘后无法恢复。上传会用本机训练、饮食、照片和身体数据替换云端快照。</p>
+ <button class="primary92" onclick="syncData(true)">加密上传</button>
+ ${saved?action('从云端恢复','syncData(false)','local92'):''}
+ <div class="group92" style="margin-top:12px">${action('本地备份','vault()')}${action('训练搭子','friends40()')}${action('账户管理与注销','manage60()')}${profile.admin?action('公测管理','adminPage()'):''}</div>
+ <details><summary>公测反馈</summary><textarea id="feedback" aria-label="公测反馈" maxlength="500" placeholder="反馈以明文提交给管理员，请勿填写隐私信息"></textarea>${action('提交反馈','sendNote()','primary92')}</details>
+ ${action('退出账户','signOut()','danger92')}<p>退出仅结束登录，本机记录保留。共享设备请使用独立浏览器资料。公测暂无密码找回，请另存文件备份。</p></section>`,studio)
+}
 function signOut(){let p=api('logout');profile=null;group50=null;manager60=null;account();p.catch(()=>alert('本机已退出，远端会话将到期失效'))}
 function syncData(push){task(async()=>{
  let pw=$('syncPass').value,a=profile,rev=a.rev,snap=JSON.stringify(db)
@@ -1915,7 +2014,7 @@ function adminPage(id){task(async()=>{
  modal('公测管理','<p>'+r.users+' 个账户 · '+r.synced+' 个云备份</p><p>备份覆盖率 '+(r.users?Math.round(100*r.synced/r.users)+'%':'暂无账户')+' · 当前列表 '+r.notes.length+' 条反馈</p>'+r.notes.map(n=>card('<p style="overflow-wrap:anywhere">'+esc(n[1])+'</p>'+button('标记处理完成','adminPage('+n[0]+')','secondary'))).join(''),account)
 })}
 function updatePage(){
- modal('版本与更新','<p>律动 9.1.0 Beta 1 · Build 27</p><p>开发者 吴悠 · © 2026 律动 Pulse</p><p>训练记录默认保存在本机。</p><div class="deck30"><small>9.1 新功能</small><h2>训练中心</h2><p>大号组间歇、按住记组、沿用实绩和超时显示。</p><div class="split"><button onclick="builder29()">定制训练周期 ›</button><button onclick="summary30()">训练复盘 ›</button></div></div>'+(window.Cloud?'<p>启动自动检测版本，更新由安卓系统确认安装。</p>'+button('检查安卓更新','Cloud.check(true)'):'<p>联网打开会自动获取新版。刷新前请保存尚未提交的记录。</p>'+button('刷新网页版','location.reload()')+'<p><a style="color:var(--green)" href="./Pulse-5.6.0.apk">下载 Android 公测版</a></p>'),studio)
+ modal('版本与更新','<p>律动 9.2.0 Beta 1 · Build 28</p><p>开发者 吴悠 · © 2026 律动 Pulse</p><p>训练记录默认保存在本机。</p><div class="deck30"><small>9.2 新功能</small><h2>账户与同步</h2><p>登录和注册分开显示，支持确认密码、显示密码和输入提示。</p><div class="split"><button onclick="builder29()">定制训练周期 ›</button><button onclick="summary30()">训练复盘 ›</button></div></div>'+(window.Cloud?'<p>启动自动检测版本，更新由安卓系统确认安装。</p>'+button('检查安卓更新','Cloud.check(true)'):'<p>联网打开会自动获取新版。刷新前请保存尚未提交的记录。</p>'+button('刷新网页版','location.reload()')+'<p><a style="color:var(--green)" href="./Pulse-5.6.0.apk">下载 Android 公测版</a></p>'),studio)
 }
 function updateFound(){available=true;if($('updateBadge'))$('updateBadge').textContent='发现新版'}
 if(window.Cloud)window.Cloud.check(false)
@@ -2781,7 +2880,7 @@ function tools40(){
  ['身体变化','7、14、28 天周期均值','insight55()'],
  ['组间复盘','实际时长与目标 · 调整下次休息','review52()'],
  ['3D 肌群与恢复','15 区热力 · 7 天与 28 天对比','atlas26()'],
- ['律动 9.1','腕上训练 · 七日餐单 · 立体示意','hub80()'],
+ ['律动 9.2','腕上训练 · 七日餐单 · 立体示意','hub80()'],
  ['搭子周榜','双人周挑战 · 自愿分享与鼓励','challenge50()'],
  ['预算选餐','免加热 · 按蛋白质成本筛选','canteen50()'],
  ['桌面与手表','桌面进度 · 手表通知','widgetPage50()'],
@@ -3895,7 +3994,7 @@ function catalogPicker70(){
  return '<div class="chips">'+['全部','动作与器械','节奏变式','自建'].map((t,i)=>'<button aria-pressed="'+(scope70===i)+'" class="'+(scope70===i?'on':'')+'" onclick="scope70='+i+';page70=60;render()">'+t+'</button>').join('')+'</div><small>736 个动作及器械变式 · 464 个节奏变式</small><button class="link" onclick="brand70()">品牌索引 ›</button>'
 }
 function quickHub70(){
- return '<div class="hub70">'+button('按组训练','train()')+button('手表','wrist70()','secondary')+button('周刊','report70()','secondary')+'</div>'+line(2,'训练看板','原生快记 · 腕上记录 · 训练对比','board70()')+line(2,'律动 9.1','蓝牙传组 · 健康与运动 · 七日餐单','hub80()')
+ return '<div class="hub70">'+button('按组训练','train()')+button('手表','wrist70()','secondary')+button('周刊','report70()','secondary')+'</div>'+line(2,'训练看板','原生快记 · 腕上记录 · 训练对比','board70()')+line(2,'律动 9.2','蓝牙传组 · 健康与运动 · 七日餐单','hub80()')
 }
 function restState71(){
  return {end:clock.end||0,seconds:remain()||-over52()||0,paused:!!clock.pause,record:!!actual52()&&key(date)===today()}
@@ -4022,7 +4121,7 @@ function testWrist70(){
 }
 function diagnose70(){
  const a=window.Pulse,n=a?.diagnosticCount?.()??-1
- modal('运行诊断','<div class="card"><p>律动 9.1 Beta 1 · 27</p><p>本机保存　'+(volatile?'失败，请导出备份':'未发现写入错误')+'</p><p>手机通知　'+(a?.alertsAllowed?.()?'允许':'请检查设置')+'</p><p>未捕获异常　'+(n<0?'未启用':n+' 次')+'</p></div><p>仅统计启用后本机 Android 进程的未捕获异常次数。不会保存堆栈或上传数据。关闭时清零。</p>'+
+ modal('运行诊断','<div class="card"><p>律动 9.2 Beta 1 · 28</p><p>本机保存　'+(volatile?'失败，请导出备份':'未发现写入错误')+'</p><p>手机通知　'+(a?.alertsAllowed?.()?'允许':'请检查设置')+'</p><p>未捕获异常　'+(n<0?'未启用':n+' 次')+'</p></div><p>仅统计启用后本机 Android 进程的未捕获异常次数。不会保存堆栈或上传数据。关闭时清零。</p>'+
  (a?.diagnostics?button(n<0?'启用本机异常计数':'关闭并清空计数','Pulse.diagnostics('+(n<0)+');diagnose70()','secondary gap'):'')+button('导出加密备份','vault()','gap')+button('数据与隐私','privacy40()','link'),tools40)
 }
 function weekly70(end=date){

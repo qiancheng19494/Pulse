@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 node tests/reload42.cjs
+node tests/auth92.cjs
 python3 -B server/test_api.py
 python3 -B server/test_upgrade.py
 python3 -B server/test_six.py
