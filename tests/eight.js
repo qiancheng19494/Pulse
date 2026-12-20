@@ -10,6 +10,10 @@
    assert.equal(decode50(bits),code)
    const strip=[...('0000000000'+bits+'0000000000')].flatMap(b=>Array(3).fill(b==='1'?0:255))
    assert.equal(readRail50(strip),code);assert.equal(readRail50(strip.reverse()),code)
+   if(code.startsWith('29')){
+    assert.deepEqual(parseBatch90(code),{kg:40.25,nums:+id?[12,10,8]:[12,10]})
+    continue
+   }
    assert.deepEqual(parseWatch80(code),{kg:+load/4,n:+n,seq:id.padStart(3,'0')})
    assert.equal(parseWatch80(code.slice(0,-1)+(1+Number(code.at(-1)))%10),null)
   }

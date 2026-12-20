@@ -5,7 +5,7 @@ import android.os.OutcomeReceiver;
 import java.time.*;
 
 final class Health40 {
- static final String[] NAMES={"android.permission.health.READ_STEPS","android.permission.health.READ_HEART_RATE","android.permission.health.READ_SLEEP"};
+ static final String[] NAMES={"android.permission.health.READ_STEPS","android.permission.health.READ_HEART_RATE","android.permission.health.READ_SLEEP","android.permission.health.READ_EXERCISE"};
  static void ask(Main host){
   try{
    if(host.getSystemService(HealthConnectManager.class)==null){host.toast("本设备没有健康连接服务");return;}
@@ -38,7 +38,9 @@ final class Health40 {
    java.time.Instant start=LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant();
    AggregateRecordsRequest.Builder<Long> b=new AggregateRecordsRequest.Builder<>(TimeInstantRangeFilter.class.cast(new TimeInstantRangeFilter.Builder().setStartTime(start).setEndTime(Instant.now()).build()));
    boolean steps=host.checkSelfPermission(NAMES[0])==0,heart=host.checkSelfPermission(NAMES[1])==0,sleep=host.checkSelfPermission(NAMES[2])==0;
-   if(!steps&&!heart&&!sleep){host.toast("未授予读取权限");return;}
+   boolean exercise=host.checkSelfPermission(NAMES[3])==0;
+   if(!steps&&!heart&&!sleep&&!exercise){host.toast("未授予读取权限");return;}
+   if(exercise)b.addAggregationType(ExerciseSessionRecord.EXERCISE_DURATION_TOTAL);
    if(steps)b.addAggregationType(StepsRecord.STEPS_COUNT_TOTAL);
    if(heart)b.addAggregationType(HeartRateRecord.BPM_AVG);
    if(sleep)b.addAggregationType(SleepSessionRecord.SLEEP_DURATION_TOTAL);
@@ -49,7 +51,8 @@ final class Health40 {
      Long count=steps?a.get(StepsRecord.STEPS_COUNT_TOTAL):null;
      Long bpm=heart?a.get(HeartRateRecord.BPM_AVG):null;
      Long ms=sleep?a.get(SleepSessionRecord.SLEEP_DURATION_TOTAL):null;
-     host.web.evaluateJavascript("healthReply40("+count+","+bpm+","+ms+")",null);
+     Long exerciseMs=exercise?a.get(ExerciseSessionRecord.EXERCISE_DURATION_TOTAL):null;
+     host.web.evaluateJavascript("healthReply40("+count+","+bpm+","+ms+","+exerciseMs+","+start.toEpochMilli()+")",null);
     }
    });
   }catch(Exception e){host.toast("本机暂时无法读取健康连接");}

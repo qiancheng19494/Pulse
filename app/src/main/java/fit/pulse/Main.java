@@ -10,6 +10,8 @@ import java.io.ByteArrayOutputStream;
 
 public final class Main extends Activity implements ValueCallback<String> {
     WebView web;
+    private final SetLink setLink=new SetLink(this,value->web.evaluateJavascript("receiveSet90("+org.json.JSONObject.quote(value)+")",null));
+    @Override protected void onStop(){setLink.stop();super.onStop();}
     TrainingBoard board;
     private final Coach coach=new Coach(this);
     ValueCallback<Uri[]> chooser;
@@ -42,6 +44,7 @@ public final class Main extends Activity implements ValueCallback<String> {
     }
     @Override public void onRequestPermissionsResult(int code,String[] names,int[] granted){
         super.onRequestPermissionsResult(code,names,granted);
+        setLink.permission(code,granted);
         if(code==90&&cameraRequest!=null){
             PermissionRequest p=cameraRequest;cameraRequest=null;
             if(granted.length>0&&granted[0]==0&&"file:///android_asset/index.html".equals(web.getUrl()))p.grant(p.getResources());else p.deny();
@@ -132,6 +135,7 @@ public final class Main extends Activity implements ValueCallback<String> {
         @JavascriptInterface public void recentHeart(){
             runOnUiThread(()->{if(android.os.Build.VERSION.SDK_INT>=34)Health40.recent(Main.this);else toast("健康连接需要 Android 14 或以上版本");});
         }
+        @JavascriptInterface public void receiveSet(){runOnUiThread(()->setLink.choose(null));}
         @JavascriptInterface public void health(){
             runOnUiThread(()->{if(android.os.Build.VERSION.SDK_INT>=34)Health40.ask(Main.this);else toast("健康连接需要 Android 14 或以上版本");});
         }

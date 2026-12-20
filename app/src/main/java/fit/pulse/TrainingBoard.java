@@ -137,13 +137,17 @@ final class TrainingBoard {
         add(rest);clock(token,o.getLong("end"),o.getInt("seconds"),o.getBoolean("paused"),o.getBoolean("record"));
         if(o.has("next"))option(o.getString("next"),-1,true);
         else add(label(rows.length()>0?"计划已完成":"休息日",18,ink));
+        if(o.has("repeat"))option(o.getString("repeat"),-9,false);
+        if(o.has("undo"))option(o.getString("undo"),-10,false);
+        option("单次训练对比  ›",-11,false);
+        option("健康与运动  ›",-12,false);
         for(int i=0;i<rows.length();i++)option(rows.getString(i),i,false);
         option("完整训练与计划  ›",-2,false);
         option("休息计时器  ›",-3,false);
         option("手表与提醒  ›",-4,false);
         option("下一次训练建议  ›",-5,false);
-        option("导入腕上记录  ›",-7,false);
-        option("律动 8.0  ›",-8,false);
+        option("蓝牙与腕上记录  ›",-7,false);
+        option("律动 9.0  ›",-8,false);
         option("返回摘要",-6,false);
         dialog.show();
     }

@@ -1,0 +1,28 @@
+name: Pulse 9 verification
+on:
+  push:
+    branches: [dev/pulse-9-feedback]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Regression suite
+        run: bash tests/check-all.sh
+      - name: Compile mobile and watch Java sources
+        run: |
+          set -eu
+          sdk=$(find "$ANDROID_HOME/platforms" -name android.jar | sort -V | tail -1)
+          test -f "$sdk"
+          javac --release 8 -encoding UTF-8 -cp "$sdk" -d "$RUNNER_TEMP/mobile" app/src/main/java/fit/pulse/*.java
+          for brand in galaxy oppo; do
+            javac --release 8 -encoding UTF-8 -cp "$sdk" -d "$RUNNER_TEMP/$brand" app/src/main/java/fit/pulse/SetLink.java watch/common/*.java watch/"$brand"/*.java
+          done

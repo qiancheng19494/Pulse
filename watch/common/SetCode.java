@@ -6,6 +6,13 @@ public final class SetCode {
     public static String encode(int load,int reps,int seq){
         if(load<0||load>8000||reps<1||reps>999||seq<0||seq>999)throw new IllegalArgumentException();
         String head=String.format(java.util.Locale.ROOT,"28%04d%03d%03d",load,reps,seq);
+        return check(head);
+    }
+    public static String batch(int load,int a,int b,int c){
+        if(load<0||load>8000||a<1||a>99||b<1||b>99||c<0||c>99)throw new IllegalArgumentException();
+        return check(String.format(java.util.Locale.ROOT,"29%04d%02d%02d%02d",load,a,b,c));
+    }
+    private static String check(String head){
         int sum=0;
         for(int i=0;i<12;i++)sum+=(head.charAt(i)-48)*(i%2==0?1:3);
         return head+(10-sum%10)%10;

@@ -1,9 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="fit.pulse.wrist.BRAND">
  <uses-feature android:name="android.hardware.type.watch" android:required="true"/>
  <uses-feature android:name="android.hardware.sensor.heartrate" android:required="false"/>
- <uses-permission android:name="android.permission.VIBRATE"/>
+ <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
+  <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+  <uses-permission android:name="android.permission.VIBRATE"/>
  <uses-permission android:name="android.permission.BODY_SENSORS"/>
  <application android:allowBackup="false" android:label="律动 BRAND" android:icon="@drawable/pulse" android:theme="@android:style/Theme.Material.NoActionBar">
+  <receiver android:name="fit.pulse.wrist.RestWake" android:exported="false"/>
   <meta-data android:name="com.google.android.wearable.standalone" android:value="true"/>
   <activity android:name="fit.pulse.wrist.Watch" android:exported="true">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
