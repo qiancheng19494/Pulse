@@ -17,6 +17,7 @@ public final class Main extends Activity implements ValueCallback<String> {
     ValueCallback<Uri[]> chooser;
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        restShortcut="fit.pulse.REST".equals(getIntent().getAction());
         shortcut="fit.pulse.WORKOUT".equals(getIntent().getAction());
         web = new WebView(this);
         web.getSettings().setJavaScriptEnabled(true);
@@ -35,7 +36,7 @@ public final class Main extends Activity implements ValueCallback<String> {
         web.loadUrl("file:///android_asset/index.html");
     }
     PermissionRequest cameraRequest;
-    private volatile boolean shortcut;
+    private volatile boolean shortcut,restShortcut;
     private volatile String cue;
     void requestCamera(PermissionRequest p){
         if(cameraRequest!=null||!"file:///android_asset/index.html".equals(web.getUrl())||!"file".equals(p.getOrigin().getScheme())||p.getResources().length!=1||!PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(p.getResources()[0])){p.deny();return;}
@@ -63,7 +64,9 @@ public final class Main extends Activity implements ValueCallback<String> {
     
     @Override protected void onNewIntent(Intent in){
         super.onNewIntent(in);
-        if("fit.pulse.WORKOUT".equals(in.getAction()))
+        if("fit.pulse.REST".equals(in.getAction()))
+            web.evaluateJavascript("if(typeof return94==='function')return94()",null);
+        else if("fit.pulse.WORKOUT".equals(in.getAction()))
             web.evaluateJavascript("if($('mask').hidden){date=new Date();render();train()}",null);
     }
     private String exportText;
@@ -175,6 +178,7 @@ public final class Main extends Activity implements ValueCallback<String> {
                 }
             });
         }
+        @JavascriptInterface public boolean openRest94(){boolean value=restShortcut;restShortcut=false;return value;}
         @JavascriptInterface public boolean openWorkout(){boolean value=shortcut;shortcut=false;return value;}
         @JavascriptInterface public String changes(){
             android.content.SharedPreferences prefs=getSharedPreferences("rest",0);

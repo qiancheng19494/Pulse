@@ -395,8 +395,34 @@ body #tabs button.on{color:var(--green);font-weight:700}
 @media(prefers-reduced-motion:no-preference){.actions93 button,.summary93>.pill{transition:transform .16s ease,opacity .16s ease}.actions93 button:active,.summary93>.pill:active{transform:scale(.965)}}
 @media(prefers-reduced-transparency:reduce){body #tabs{background:var(--surface93);backdrop-filter:none;-webkit-backdrop-filter:none}}
 @media(max-width:355px){#app .summary93{padding:12px}#app .summary93 .ringbox{grid-template-columns:40% minmax(0,1fr);gap:5%}#app .week b{width:30px;height:30px}}
+#rest94[hidden],#mask[data-rest94] #sheet{display:none}
+#rest94{--ring94:var(--green);height:100%;width:100%;background:#09090b;color:white;overflow:auto;overscroll-behavior:contain}
+body[data-light=true] #rest94{background:#f2f2f7;color:#161618}
+#rest94[data-phase=late]{--ring94:#ffac43}
+body[data-light=true] #rest94[data-phase=late]{--ring94:#a54200}
+#rest94[data-phase=paused]{--ring94:var(--purple)}
+.stage94{width:100%;max-width:540px;min-height:100%;padding:calc(12px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;margin:auto;text-align:center}
+.stage94 .split{gap:10px;text-align:left}
+.stage94 .split b{overflow-wrap:anywhere}
+.stage94 .split button{flex-shrink:0;color:var(--accent93);font-weight:600;min-width:54px}
+.dial94{position:relative;display:grid;place-content:center;justify-items:center;width:min(100%,48vh);width:min(100%,48dvh);aspect-ratio:1;margin:auto;flex-shrink:0;isolation:isolate}
+.dial94 svg{position:absolute;width:100%;height:100%;inset:0;z-index:-1;transform:rotate(-90deg);stroke:var(--ring94);fill:none;stroke-width:10}
+#digits94{font-size:clamp(42px,min(19vw,10vh),100px);letter-spacing:-.055em;font-weight:720;line-height:1.25;font-variant-numeric:tabular-nums}
+#digits94.long94{font-size:clamp(32px,min(15vw,8vh),74px)}
+#phase94{color:var(--ring94);font-size:18px;font-weight:650}
+#next94{font-size:18px;overflow-wrap:anywhere;line-height:1.5}
+#next94 small{font-size:15px}
+#rest94 .buttons91{gap:9px}
+#rest94 .buttons91 button{font-size:clamp(16px,4.7vw,20px);border-radius:23px;min-height:64px;padding:0 2px}
+#rest94 .buttons91 button:disabled{opacity:.35}
+#rest94 .buttons91 .secondary{color:inherit;background:#8882}
+#rest94 .done94{font-size:18px;min-height:58px;border-radius:30px}
+#rest94 .undo94{color:var(--accent93)}
+#rest94 .undo94[hidden]{display:none}
+@media(max-height:580px){.stage94{gap:6px;padding-block:6px}.dial94{width:min(78%,36vh)}#digits94{font-size:min(15vw,8vh)}#digits94.long94{font-size:min(12vw,6vh)}#rest94 .buttons91 button,#rest94 .done94{min-height:48px}}
+@media(orientation:landscape) and (max-height:560px) and (min-width:560px){.stage94{max-width:860px;display:grid;grid-template-columns:42% 1fr;align-content:center;column-gap:18px}.dial94{grid-column:1;grid-row:1/6;width:min(100%,78vh)}#digits94{font-size:min(9vw,16vh)}#digits94.long94{font-size:min(7vw,13vh)}.stage94>*:not(.dial94){grid-column:2}}
 </style>
-<div id="float40" hidden><button onclick="adjust(-15)" aria-label="减少15秒">−15</button><button id="mini" hidden></button><button onclick="adjust(15)" aria-label="增加15秒">+15</button></div><div id="yay" role="status"></div><main id="app"></main><nav id="tabs" aria-label="主导航"></nav><div id="mask" hidden><section class="sheet" role="dialog" aria-modal="true" id="sheet"></section></div>
+<div id="float40" hidden><button onclick="adjust(-15)" aria-label="减少15秒">−15</button><button id="mini" hidden></button><button onclick="adjust(15)" aria-label="增加15秒">+15</button></div><div id="yay" role="status"></div><main id="app"></main><nav id="tabs" aria-label="主导航"></nav><div id="mask" hidden><section class="sheet" role="dialog" aria-modal="true" id="sheet"></section><section id="rest94" hidden role="dialog" aria-modal="true" aria-label="全屏组间休息"></section></div>
 <input id="camera" type="file" accept="image/*" capture="environment" hidden><input id="album" type="file" accept="image/*" hidden>
 <script>
 const $=id=>document.getElementById(id),green='#b4fa38',pink='#ff426b',blue='#45dafa',colors=[green,pink,blue];
@@ -1082,7 +1108,7 @@ function render(){widget50();stylePulse();$('app').innerHTML=(volatile?'<p class
 let backFn=null
 function modal(title,body,back=null,keep=false){shutdown40();let scroll=keep?$('sheet').scrollTop:0;backFn=back;$('mask').hidden=false;document.body.style.overflow='hidden';$('sheet').innerHTML=`<div class="bar"><b>${title}</b><button class="circle" aria-label="关闭" onclick="dismiss()">${icon(5,19)}</button></div>`+body;$('sheet').scrollTop=scroll}
 function closeSheet(){shutdown40();if($('sheet').querySelector?.('.auth92'))$('sheet').innerHTML='';pending=0;source54=null;$('mask').hidden=true;document.body.style.overflow='';backFn=null}
-function dismiss(){if(backFn){if(pending)pending=0;backFn()}else closeSheet()}
+function dismiss(){if(full94)return shrink94();if(backFn){if(pending)pending=0;backFn()}else closeSheet()}
 function androidBack(){if(!$('mask').hidden)dismiss();else if(tab)go(0);else return false;return true}
 $('mask').onclick=e=>{if(e.target===$('mask'))dismiss()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')androidBack()})
@@ -1316,7 +1342,7 @@ function timerPage(from=false,mode='rest'){
  let controls=sw?'<div class="row">'+button(watch.start?'计圈':'清零',watch.start?"stopwatch('lap')":"stopwatch('reset')",'secondary')+button(watch.start?'暂停':watch.elapsed?'继续':'开始',"stopwatch('toggle')")+'</div>'+card(watch.laps.map((n,i)=>'<div class="line split"><small>第 '+(watch.laps.length-i)+' 圈</small><b>'+timeLabel(n-(watch.laps[i+1]||0))+'</b><small>'+timeLabel(n)+'</small></div>').join('')||'<p class="sub center">训练动作、平板支撑或自由计时</p>'):
  (active?'<div class="row">'+button('−15 秒','changeRest(-15)','secondary')+button(!live?'再来一次':clock.pause?'继续':'暂停',live?'pauseClock();timerPage(timerFromTrain)':'quickRest(clock.total)')+button('+15 秒','changeRest(15)','secondary')+'</div>'+button(live?'结束休息':'清除','startClock(0);timerPage(timerFromTrain)','link'):'')+
  '<div class="chips">'+[30,45,60,90,120,180].map(n=>'<button onclick="quickRest('+n+')">'+shortTime(n)+'</button>').join('')+'</div><div class="row"><input id="duration" aria-label="休息秒数" type="number" min="1" max="1800" value="'+(db.lastRest||90)+'"><span>秒</span>'+button(active?'重新计时':'开始休息',"quickRest(+$('duration').value)")+'</div><p class="sub">点选时长立即开始新的倒计时。训练页每完成一组，会按动作设定自动计时。</p>'
- modal('计时器','<div id="timePage"><div class="row">'+button('组间休息',"timerPage(timerFromTrain,'rest')",sw?'secondary':'')+button('秒表',"timerPage(timerFromTrain,'watch')",sw?'':'secondary')+'</div><div class="dial"><svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="108" fill="none" stroke="#38383b" stroke-width="11"/><circle id="arc" cx="120" cy="120" r="108" fill="none" stroke="'+(sw?blue:green)+'" stroke-linecap="round" stroke-width="11" transform="rotate(-90 120 120)"/></svg><div class="center"><small id="timeCaption"></small><strong id="digits"></strong><small id="timeFoot"></small></div></div>'+controls+button('双人轮换','duo42()','secondary gap')+(!sw?action52()+restTools40()+notificationOption():'')+(from?button('返回训练','train(true)','secondary gap'):'')+'</div>',from?()=>train(true):null)
+ modal('计时器','<div id="timePage"><div class="row">'+button('组间休息',"timerPage(timerFromTrain,'rest')",sw?'secondary':'')+button('秒表',"timerPage(timerFromTrain,'watch')",sw?'':'secondary')+'</div><div class="dial"><svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="108" fill="none" stroke="#38383b" stroke-width="11"/><circle id="arc" cx="120" cy="120" r="108" fill="none" stroke="'+(sw?blue:green)+'" stroke-linecap="round" stroke-width="11" transform="rotate(-90 120 120)"/></svg><div class="center"><small id="timeCaption"></small><strong id="digits"></strong><small id="timeFoot"></small></div></div>'+(!sw&&active?'<button id="expand94" class="link" onclick="expand94()">全屏倒计时</button>':'')+controls+button('双人轮换','duo42()','secondary gap')+(!sw?action52()+restTools40()+notificationOption():'')+(from?button('返回训练','train(true)','secondary gap'):'')+'</div>',from?()=>train(true):null)
  paintTime()
 }
 function changeRest(shift){adjust(shift);timerPage(timerFromTrain)}
@@ -1457,7 +1483,8 @@ let t=remain();restSignals(t);syncBoard71()
  if(player27&&player27.old40!=null&&(!db.voice||!t||t>10||clock.pause)){player27.volume=player27.old40;delete player27.old40}
 if(!t&&clock.end&&!clock.finished){clock.finished=true;sayRest();if(!window.Pulse&&db.buzz!==false&&typeof navigator!=='undefined')navigator.vibrate?.([200,120,200]);db.clock=clock;save()}
 paintTime()
-if(!t&&clock.finished&&$('timePage')&&!$('mask').hidden&&timerMode==='rest'&&$('timePage').querySelector?.('[onclick^="pauseClock"]'))timerPage(timerFromTrain)
+if(full94)paint94(t)
+if(!full94&&!t&&clock.finished&&$('timePage')&&!$('mask').hidden&&timerMode==='rest'&&$('timePage').querySelector?.('[onclick^="pauseClock"]'))timerPage(timerFromTrain)
 let box=$('timer');if(!box||$('mask').hidden)return
 paint91(box,t)
 }
@@ -1687,13 +1714,14 @@ function confirmSet(i,j,immersive=false){
  const pr=record27(i,id,{kg,num,unit})
  db.logs[k]=db.logs[k]||{}
  db.logs[k][id]={kg,num,unit,easy:easy==='不记录'?'':easy}
- if(!has(i,j))toggleSet(i,j)
+ const fresh94=!has(i,j)
+ if(fresh94)toggleSet(i,j)
  else{
   if(clock.group===id&&clock.day===k&&remain()&&db.adaptive)updateRest27()
   else save()
   render();train(true)
  }
- if(immersive)focusMode()
+ if(immersive){focusMode();if(fresh94)expand94(true)}
  if(pr)celebrate('★ '+pr,true)
 }
 let toastTimer
@@ -1801,17 +1829,23 @@ function toggleSet(i,j){
  else save()
  render();train(true)
  if(!undo){
+  expand94(true)
   if(complete)celebrate('全部完成！今天练得漂亮',true)
   else if(Array.from({length:setsOf(p,i)},(_,x)=>x).every(x=>has(i,x)))celebrate('✓　这个动作完成啦')
  }
 }
 
 function notificationOption(){return window.Pulse?button('允许锁屏倒计时通知','Pulse.enableNotifications()','secondary gap')+'<p class="sub">请允许应用通知和锁屏显示。系统勿扰、节电设置及强行停止会影响提醒。</p>':'<p class="sub">锁屏通知仅在 Android 安装包中提供。</p>'}
-function timerSettings(){lastScroll=$('sheet').scrollTop;modal('休息提醒','<p class="sub">自适应按本组感受在原定时间上加时。复合动作适中加 15 秒，吃力加 45 秒，其他动作吃力加 30 秒。同动作连续两组吃力再加 15 秒，自动休息上限 900 秒。记录实绩后可在倒计时中更改感受。</p>'+card([['adaptive','自适应组间休息'],['early','还剩 10 秒时振动'],['five41','最后 5 秒逐秒振动（需开启振动）'],['voice','结束时播报下一组目标'],['sound','到时提示音'],['buzz','到时振动']].map(([k,s])=>`<label class="check"><input type="checkbox" ${(k==='sound'||k==='buzz'?db[k]!==false:db[k])?'checked':''} onchange="db['${k}']=this.checked;syncClock()">${s}</label>`).join(''))+notificationOption()+button('返回训练','train(true)'),()=>train(true))}
+function timerSettings(){lastScroll=$('sheet').scrollTop;modal('休息提醒','<p class="sub">自适应按本组感受在原定时间上加时。复合动作适中加 15 秒，吃力加 45 秒，其他动作吃力加 30 秒。同动作连续两组吃力再加 15 秒，自动休息上限 900 秒。记录实绩后可在倒计时中更改感受。</p>'+card([['bigRest94','记组后自动全屏休息'],['adaptive','自适应组间休息'],['early','还剩 10 秒时振动'],['five41','最后 5 秒逐秒振动（需开启振动）'],['voice','结束时播报下一组目标'],['sound','到时提示音'],['buzz','到时振动']].map(([k,s])=>`<label class="check"><input type="checkbox" ${(k==='sound'||k==='buzz'||k==='bigRest94'?db[k]!==false:db[k])?'checked':''} onchange="db['${k}']=this.checked;syncClock()">${s}</label>`).join(''))+notificationOption()+button('返回训练','train(true)'),()=>train(true))}
 setInterval(()=>{if(db.duo42)paint42()
  if(clock.end&&!clock.pause&&!clock.finished)tick()
- else if(boardState70)syncBoard71()
- else if(clock.finished&&clock.start52&&$('timer')&&!$('mask').hidden)paint91($('timer'),0)},250)
+ else{
+  if(boardState70)syncBoard71()
+  if(clock.finished&&clock.start52&&!$('mask').hidden){
+   if(full94)paint94(0)
+   if($('timer'))paint91($('timer'),0)
+  }
+ }},250)
 const mealNames=['早餐','午餐','晚餐','加餐']
 function summary(items){let [k,p]=stats(items);return k+' 千卡 · '+p+' 克蛋白质'}
 function diet(){let a=meals(),[k,p]=stats(a.flatMap(m=>m.items));return head('饮食','newMeal()',6)+calendar()+button('校园七日餐单','menu80()','secondary gap')+button('七日饮食与身体档案','journal70()','secondary gap')+`<div class="card"><small>已记录热量 · 千卡</small><div class="big" style="color:${pink}">${k} <span class="sub" style="display:inline">/ ${db.goals[0]}</span></div><p style="color:${blue}">蛋白质　${p} / ${db.goals[1]} 克</p>${button(icon(3)+' 拍照记饮食','newMeal()')}</div>`+button('按预算选餐 · 每元蛋白质','canteen50()','secondary gap')+card(line(3,'校园三餐','食堂午餐 · 免烹饪早晚餐 · 自定预算','campus()'))+button('校园账本 · 记录实际支出','ledger40()','secondary gap')+heading('餐次记录','手动添加','newMeal(false)')+card(a.map(m=>line(m.img?'<img class="thumb" alt="餐照" src="'+m.img+'">':13,m.type+' · '+stats(m.items)[0]+' 千卡',m.items.map(x=>esc(x.n)+' '+x.g+'g').join('、'),'modify('+m.id+')')).join('')||'<div class="empty">当天还没有饮食记录</div>')+'<p class="sub">按可食部分重量估算，烹调油和酱料需另计。包装食品请以营养标签为准。</p>'}
@@ -1898,10 +1932,10 @@ function petStats(){
 function studio(){
  let {level,days,sets}=petStats()
  let awards=[['初次出击',sets,1],['三日同行',days,3],['百组挑战',sets,100],['吨位突破',Math.round(Object.keys(db.logs).reduce((a,k)=>a+volume(k),0)),1000],['营养日记',db.meals.length,5]]
- modal('律动 · 9.3.0 Beta 1',`<div class="pace pet" onclick="wardrobe40()">${buddy(sets>0)}<small>训练伙伴　LV.${level}</small><h2>${esc(db.pet||'小动')}</h2><p>一起训练了 ${days} 天</p><progress max="15" value="${sets%15}"></progress><small>再练 ${15-sets%15} 组升级</small></div><div class="row micro">${['青柠','蜜桃','冰川','紫莓'].map((x,i)=>`<button onclick="db.theme=${i};save();render();studio()">${i===(db.theme||0)?'✓ ':''}${x}</button>`).join('')}</div><div class="row"><input maxlength="12" id="petName" placeholder="给伙伴起名字"><button class="link" onclick="db.pet=$('petName').value.trim();save();render();studio()">保存</button></div>`+themePanel()+button('账户、加密同步与反馈','account()','secondary gap')+button('检查更新','updatePage()','secondary gap')+'<h2>成就</h2>'+awards.map(([s,n,t])=>`<div class="split"><b>${s}</b><p class="green">${n>=t?'✓ 已解锁':n+' / '+t}</p></div>`).join(''))
+ modal('律动 · 9.4.0 Beta 1',`<div class="pace pet" onclick="wardrobe40()">${buddy(sets>0)}<small>训练伙伴　LV.${level}</small><h2>${esc(db.pet||'小动')}</h2><p>一起训练了 ${days} 天</p><progress max="15" value="${sets%15}"></progress><small>再练 ${15-sets%15} 组升级</small></div><div class="row micro">${['青柠','蜜桃','冰川','紫莓'].map((x,i)=>`<button onclick="db.theme=${i};save();render();studio()">${i===(db.theme||0)?'✓ ':''}${x}</button>`).join('')}</div><div class="row"><input maxlength="12" id="petName" placeholder="给伙伴起名字"><button class="link" onclick="db.pet=$('petName').value.trim();save();render();studio()">保存</button></div>`+themePanel()+button('账户、加密同步与反馈','account()','secondary gap')+button('检查更新','updatePage()','secondary gap')+'<h2>成就</h2>'+awards.map(([s,n,t])=>`<div class="split"><b>${s}</b><p class="green">${n>=t?'✓ 已解锁':n+' / '+t}</p></div>`).join(''))
 }
 function entry(){
- return `<div class="row micro"><button onclick="studio()">${esc(db.pet||'小动')} · Lv.${petStats().level}　›</button><button onclick="account()">账户与同步</button><button id="updateBadge" onclick="updatePage()">${available?'发现新版':'9.3.0 Beta 1'}</button></div>`
+ return `<div class="row micro"><button onclick="studio()">${esc(db.pet||'小动')} · Lv.${petStats().level}　›</button><button onclick="account()">账户与同步</button><button id="updateBadge" onclick="updatePage()">${available?'发现新版':'9.4.0 Beta 1'}</button></div>`
 }
 function toggleModel(btn){btn.textContent=btn.textContent==='暂停'?'播放':'暂停'}
 function model(i,from){
@@ -2065,7 +2099,7 @@ function adminPage(id){task(async()=>{
  modal('公测管理','<p>'+r.users+' 个账户 · '+r.synced+' 个云备份</p><p>备份覆盖率 '+(r.users?Math.round(100*r.synced/r.users)+'%':'暂无账户')+' · 当前列表 '+r.notes.length+' 条反馈</p>'+r.notes.map(n=>card('<p style="overflow-wrap:anywhere">'+esc(n[1])+'</p>'+button('标记处理完成','adminPage('+n[0]+')','secondary'))).join(''),account)
 })}
 function updatePage(){
- modal('版本与更新','<p>律动 9.3.0 Beta 1 · Build 29</p><p>开发者 吴悠 · © 2026 律动 Pulse</p><p>训练记录默认保存在本机。</p><div class="deck30"><small>9.3 新功能</small><h2>每日摘要</h2><p>训练和饮食圆环移到首屏，组间计时、拍照记录和手表一键直达。</p><div class="split"><button onclick="builder29()">定制训练周期 ›</button><button onclick="summary30()">训练复盘 ›</button></div></div>'+(window.Cloud?'<p>启动自动检测版本，更新由安卓系统确认安装。</p>'+button('检查安卓更新','Cloud.check(true)'):'<p>联网打开会自动获取新版。刷新前请保存尚未提交的记录。</p>'+button('刷新网页版','location.reload()')+'<p><a style="color:var(--green)" href="./Pulse-5.6.0.apk">下载 Android 公测版</a></p>'),studio)
+ modal('版本与更新','<p>律动 9.4.0 Beta 1 · Build 30</p><p>开发者 吴悠 · © 2026 律动 Pulse</p><p>训练记录默认保存在本机。</p><div class="deck30"><small>9.4 新功能</small><h2>全屏组间休息</h2><p>记组后自动放大倒计时，点击锁屏通知返回，收起后计时继续。可在休息提醒中关闭自动全屏。</p><div class="split"><button onclick="builder29()">定制训练周期 ›</button><button onclick="summary30()">训练复盘 ›</button></div></div>'+(window.Cloud?'<p>启动自动检测版本，更新由安卓系统确认安装。</p>'+button('检查安卓更新','Cloud.check(true)'):'<p>联网打开会自动获取新版。刷新前请保存尚未提交的记录。</p>'+button('刷新网页版','location.reload()')+'<p><a style="color:var(--green)" href="./Pulse-5.6.0.apk">下载 Android 公测版</a></p>'),studio)
 }
 function updateFound(){available=true;if($('updateBadge'))$('updateBadge').textContent='发现新版'}
 if(window.Cloud)window.Cloud.check(false)
@@ -2931,7 +2965,7 @@ function tools40(){
  ['身体变化','7、14、28 天周期均值','insight55()'],
  ['组间复盘','实际时长与目标 · 调整下次休息','review52()'],
  ['3D 肌群与恢复','15 区热力 · 7 天与 28 天对比','atlas26()'],
- ['律动 9.3','腕上训练 · 七日餐单 · 立体示意','hub80()'],
+ ['律动 9.4','腕上训练 · 七日餐单 · 立体示意','hub80()'],
  ['搭子周榜','双人周挑战 · 自愿分享与鼓励','challenge50()'],
  ['预算选餐','免加热 · 按蛋白质成本筛选','canteen50()'],
  ['桌面与手表','桌面进度 · 手表通知','widgetPage50()'],
@@ -3054,7 +3088,7 @@ function clearHealth90(){
 
 // Local camera tracker: choose a saturated marker, calibrate two endpoints, count round trips.
 let cam40=null
-function shutdown40(){cancel91();stop50();
+function shutdown40(){shrink94(false);cancel91();stop50();
  const old=cam40;cam40=null
  if(old){old.stream?.getTracks().forEach(t=>t.stop());if(old.frame)cancelAnimationFrame(old.frame);if(old.video)old.video.srcObject=null}
 }
@@ -4169,7 +4203,7 @@ function testWrist70(){
 }
 function diagnose70(){
  const a=window.Pulse,n=a?.diagnosticCount?.()??-1
- modal('运行诊断','<div class="card"><p>律动 9.3 Beta 1 · 29</p><p>本机保存　'+(volatile?'失败，请导出备份':'未发现写入错误')+'</p><p>手机通知　'+(a?.alertsAllowed?.()?'允许':'请检查设置')+'</p><p>未捕获异常　'+(n<0?'未启用':n+' 次')+'</p></div><p>仅统计启用后本机 Android 进程的未捕获异常次数。不会保存堆栈或上传数据。关闭时清零。</p>'+
+ modal('运行诊断','<div class="card"><p>律动 9.4 Beta 1 · 30</p><p>本机保存　'+(volatile?'失败，请导出备份':'未发现写入错误')+'</p><p>手机通知　'+(a?.alertsAllowed?.()?'允许':'请检查设置')+'</p><p>未捕获异常　'+(n<0?'未启用':n+' 次')+'</p></div><p>仅统计启用后本机 Android 进程的未捕获异常次数。不会保存堆栈或上传数据。关闭时清零。</p>'+
  (a?.diagnostics?button(n<0?'启用本机异常计数':'关闭并清空计数','Pulse.diagnostics('+(n<0)+');diagnose70()','secondary gap'):'')+button('导出加密备份','vault()','gap')+button('数据与隐私','privacy40()','link'),tools40)
 }
 function weekly70(end=date){
@@ -4567,6 +4601,7 @@ function commit91(draft){
  if(!write90([{i,j,kg,num,unit}],true,true)){hold91=draft;return}
  if(db.buzz!==false)window.Pulse?.duoBuzz42?.(0)
  render();if(immersive&&nextSet(plan()))focusMode();else train()
+ expand94(true)
  celebrate(nextSet(plan())?'已记录第 '+(j+1)+' 组':'训练完成')
 }
 function undoButton91(){
@@ -4584,6 +4619,70 @@ function startNext91(){
  startClock(0)
  if(immersive)focusMode();else train()
 }
+let full94=null
+function shrink94(refresh=true){
+ if(!full94)return
+ full94=null
+ $('rest94').hidden=true
+ $('mask').removeAttribute?.('data-rest94')
+ if(refresh&&$('timePage')?.isConnected&&timerMode==='rest')timerPage(timerFromTrain)
+ $('expand94')?.focus?.({preventScroll:true})
+}
+function expand94(auto=false){
+ if((auto&&db.bigRest94===false)||!clock.total||$('mask').hidden||!($('timer')||$('timePage')))return
+ if(auto&&(!clock.group||!remain()))return
+ full94=clock
+ const screen=$('rest94'),next=clock.group&&clock.day===key(date)?suggested91():null
+ const upcoming=next?'<small>下一组 · 第 '+(next.j+1)+' 组</small>'+esc(ex[next.i][0])+' · '+(next.kg?next.kg+' kg × ':'')+next.num+' '+next.unit:''
+ screen.innerHTML=`<div class="stage94">
+ <div class="split"><b>${esc(clockName())}</b><button id="shrink94" onclick="shrink94()">收起</button></div>
+ <div class="dial94"><svg aria-hidden="true" viewBox="0 0 240 240"><circle cx="120" cy="120" r="111" opacity=".16"/><circle id="arc94" cx="120" cy="120" r="111" pathLength="100" stroke-linecap="round"/></svg>
+ <span id="phase94" role="status"></span><strong id="digits94" role="timer"></strong><small>目标 ${shortTime(clock.goal52||clock.total)}</small></div>
+ <div id="next94">${upcoming}</div>
+ <div class="buttons91"><button id="less94" class="secondary" onclick="adjust(-15)">−15 秒</button><button class="pill" id="pause94" onclick="toggle94()"></button><button class="secondary" onclick="adjust(15)">＋15 秒</button></div>
+ <button class="pill done94" id="done94" onclick="finish94()"></button>
+ <button class="undo94" id="undo94" onclick="undo91()">撤销上一组</button></div>`
+ $('mask').setAttribute?.('data-rest94','')
+ screen.hidden=false
+ screen.scrollTop=0
+ paint94(remain())
+ $('shrink94')?.focus?.({preventScroll:true})
+}
+function toggle94(){
+ if(full94!==clock)return
+ if(remain())pauseClock()
+ else adjust(clock.goal52||clock.total)
+}
+function finish94(){
+ if(full94!==clock)return
+ shrink94(false)
+ if(clock.group)startNext91()
+ else{startClock(0);if($('timePage')?.isConnected)timerPage(timerFromTrain)}
+}
+function paint94(t){
+ if(!full94)return
+ if(full94!==clock||!clock.total||$('mask').hidden)return shrink94(!$('mask').hidden)
+ const late=over52(),phase=clock.pause?'paused':t?'active':'late'
+ const digits=(late&&!t?'+':'')+shortTime(t||late)
+ const put=(id,value)=>{const el=$(id);if(el.textContent!==value)el.textContent=value}
+ $('rest94').setAttribute?.('data-phase',phase)
+ put('phase94',clock.pause?'已暂停':t?'组间休息':late?'已超时':'休息结束')
+ put('digits94',digits)
+ $('digits94').className=digits.length>4?'long94':''
+ $('arc94').setAttribute?.('stroke-dasharray',Math.min(100,t/clock.total*100)+' 101')
+ $('less94').disabled=!t
+ put('pause94',!t?'再休一轮':clock.pause?'继续':'暂停')
+ put('done94',clock.group?'开始下一组':t?'跳过休息':'结束计时')
+ $('undo94').hidden=!(canUndo90()&&undo90.repeat)
+}
+function return94(){
+ tick()
+ if(!clock.total)return
+ if($('mask').hidden){
+  date=new Date();render();train()
+ }else if(!$('timer')&&!$('timePage'))return
+ expand94()
+}
 function paint91(box,t){
  const active=!!clock.total,late=over52()
  const panel=$('personal91')
@@ -4593,7 +4692,7 @@ function paint91(box,t){
  if(box.signature!==sig){
   box.signature=sig
   box.style.display=active?'block':'none'
-  box.innerHTML=!active?'':'<div class="split"><small>'+esc(clockName())+' · <span id="phase91"></span></small><button class="link" onclick="startClock(0)">'+(t?'跳过':'关闭')+'</button></div>'+
+  box.innerHTML=!active?'':'<div class="split"><small>'+esc(clockName())+' · <span id="phase91"></span></small><button class="link" id="expand94" onclick="expand94()">全屏</button><button class="link" onclick="startClock(0)">'+(t?'跳过':'关闭')+'</button></div>'+
    '<strong class="digits91" id="digits91" role="timer"></strong><div class="track91"><i id="bar91"></i></div>'+
    (t?'<div class="buttons91">'+button('−15 秒','adjust(-15)','secondary')+button(clock.pause?'继续':'暂停','pauseClock()')+button('＋15 秒','adjust(15)','secondary')+'</div>':'')+
    (clock.start52&&clock.day===today()&&Date.now()-clock.start52<=3600000?button('开始下一组 · 记录实际休息','startNext91()','secondary gap'):'')+
@@ -4609,7 +4708,8 @@ function paint91(box,t){
  $('bar91').style.width=Math.min(100,100*t/clock.total)+'%'
 }
 
-if(remain()){tick();if(remain())nativeTimer()}
+tick();if(remain())nativeTimer()
 render();tick()
-if(window.Pulse?.openWorkout?.())train()
+if(window.Pulse?.openRest94?.())return94()
+else if(window.Pulse?.openWorkout?.())train()
 </script></html>

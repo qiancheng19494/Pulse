@@ -78,11 +78,11 @@ public final class RestService extends Service {
         NotificationChannel channel=new NotificationChannel("rest1","组间倒计时",NotificationManager.IMPORTANCE_LOW);
         channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         manager.createNotificationChannel(channel);
-        Intent back=new Intent(this,Main.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP|Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        Intent back=new Intent(this,Main.class).setAction("fit.pulse.REST").addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP|Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent tap=PendingIntent.getActivity(this,3,back,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b=new Notification.Builder(this,"rest1")
           .setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle("律动 · 组间休息")
-          .setContentText("轻点返回训练").setVisibility(Notification.VISIBILITY_PUBLIC)
+          .setContentText("轻点查看全屏倒计时").setVisibility(Notification.VISIBILITY_PUBLIC)
           .setContentIntent(tap).setOnlyAlertOnce(true).setCategory(Notification.CATEGORY_STOPWATCH)
           .addAction(new Notification.Action.Builder((android.graphics.drawable.Icon)null,"＋15 秒",action("extend")).build())
           .addAction(new Notification.Action.Builder((android.graphics.drawable.Icon)null,"跳过",action("skip")).build())
