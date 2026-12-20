@@ -1,0 +1,10 @@
+{
+  "code": 26,
+  "version": "9.0.0-beta1",
+  "file": "Pulse-9.0.0.26.apk",
+  "sha256": "1a0c9b0e40ca7f62243cf2ee2b808853861d056166ec22e3c4cfd654a920447a",
+  "watches": {
+    "Pulse-galaxy-9.0.0.apk": "7f350feebbc7f76c319d4a335c82be5c71f73f8ea67683d87c093bb068616872",
+    "Pulse-oppo-9.0.0.apk": "2abaddfdecb0cd629e8445ad8c354169c2fd11a3a08612136c767eb1b3bc92ea"
+  }
+}

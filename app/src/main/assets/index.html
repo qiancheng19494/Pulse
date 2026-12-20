@@ -281,7 +281,12 @@ body[data-light=true] .health90{--rose:#c61a48;--lime:#367600;--aqua:#006e92;--v
 .health90 .grid90{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
 .grid90 div{padding:13px;background:var(--soft90);border-radius:18px}
 .grid90 b{font-size:clamp(20px,5vw,26px);display:block;line-height:1.5;overflow-wrap:anywhere}
-.grid90 span{font-size:14px;font-weight:600}
+.grid90 span{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}
+.grid90 svg{width:18px;height:18px;flex:none}
+.health90 h3{font-size:19px;margin:20px 0 10px}
+.health90 .chips{background:var(--soft90);border-radius:14px;padding:4px;display:grid;grid-template-columns:repeat(2,1fr)}
+.health90 .chips button{min-height:44px;margin:0;border-radius:11px;border:0}
+.health90 .chips button.on{background:var(--panel);color:inherit;box-shadow:0 1px 6px #0002;font-weight:650}
 .health90 .spark90{display:flex;align-items:flex-end;gap:7px;text-align:center;margin-top:12px}
 .spark90 div{flex:1}.spark90 i{display:block;width:65%;border-radius:8px 8px 3px 3px;margin:6px auto}
 .spark90 small{font-size:11px;overflow-wrap:anywhere}
@@ -2766,7 +2771,7 @@ function tools40(){
  ['力量与疲劳','同动作负重趋势 · 渐进建议','strength40()'],
  ['镜头计次','本地标记点追踪 · 动作轨迹','camera40()'],
  ['每日教练','目标、偏好和训练摘要','daily40()'],
- ['健康连接','步数、心率、睡眠 · 只读预览','health40()'],
+ ['健康连接','步数、心率、睡眠、运动与七天快照','health40()'],
  ['训练搭子','一次性邀请码 · 分享单日模板','friends40()'],
  ['校园账本','饮食与训练支出 · 月度预算','ledger40()'],
  ['体型相册','本机照片对照 · 不同步','photos40()'],
@@ -2822,6 +2827,10 @@ function savedHealth90(){
  }catch{}
  return result
 }
+function glyph90(i){
+ const strokes=['M8 14c-4 0-5-9-1-10s5 10 1 10Zm-1 3v2m10-8c-4 0-5-9-1-10s5 10 1 10Zm-1 3v2','M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z','M12 20 4 12C-2 5 7 0 12 7 17 0 26 5 20 12Z','M2 13h5l3-9 4 16 3-9 2 2h3']
+ return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="'+(i===2?'currentColor':'none')+'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+strokes[i]+'"/></svg>'
+}
 function healthCard90(full=false){
  const k=today(),history=savedHealth90(),live=previewHealth90?.k===k
  const a=(live?previewHealth90.a:history[k])||[null,null,null,null]
@@ -2832,7 +2841,7 @@ function healthCard90(full=false){
  '<text x="60" y="69" text-anchor="middle" font-size="26" fill="currentColor" font-weight="700">'+(total?Math.round(progress)+'%':'休息')+'</text></svg>'
  let html='<div class="health90"><header><strong>今日健康</strong>'+(full?'<small>'+k+'</small>':'<button onclick="health40()">查看全部 ›</button>')+'</header><div class="lead90">'+figure+
  '<section><small>力量训练</small><b>'+done+(total?' / '+total:'')+' 组</b><small>训练容量 '+volume(k)+' kg</small></section></div><div class="grid90">'+
- fields90.map(([label,u,color],i)=>'<div><span style="color:var(--'+color+')">'+label+'</span><b>'+(a[i]==null?'—':a[i].toLocaleString())+'</b><small>'+u+'</small></div>').join('')+
+ fields90.map(([label,u,color],i)=>'<div><span style="color:var(--'+color+')">'+glyph90(i)+label+'</span><b>'+(a[i]==null?'—':a[i].toLocaleString())+'</b><small>'+u+'</small></div>').join('')+
  '</div><small>'+(live?'本次读取 · '+previewHealth90.time:history[k]?'本机快照 · 可重新读取':'连接健康数据，查看今天的活动')+'</small>'
  if(full){
   const [name,unit,color]=fields90[metric90],days=dates90(),values=days.map(d=>history[d]?.[metric90]),max=Math.max(1,...values.map(x=>x??0))

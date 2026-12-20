@@ -20,6 +20,7 @@ public abstract class Wrist extends Activity implements SensorEventListener {
     int load,reps,sec,step,focus;
     long deadline,paused;
     TextView pauseButton;
+    View timeControls;
     final fit.pulse.SetLink link=new fit.pulse.SetLink(this,value->{});
     @Override protected void onStop(){link.stop();super.onStop();}
     android.graphics.drawable.GradientDrawable capsule(int color){
@@ -88,19 +89,21 @@ public abstract class Wrist extends Activity implements SensorEventListener {
     String kg(int x){return Float.toString(x/4f).replaceAll("\\.0$","");}
     void home(){
         panel.removeAllViews();scroll.scrollTo(0,0);
-        add(label("PULSE  /  "+brand(),12));
+        TextView title=label("律动   ·   "+brand(),13);
+        title.setTextColor(accent());title.setTypeface(Typeface.DEFAULT_BOLD);add(title);
         clock=new Dial();panel.addView(clock,-1,px(96));
         pauseButton=btn("暂停",()->{
             if(paused>0)setEnd(System.currentTimeMillis()+paused);
             else if(deadline>0)storeTime(0,Math.max(0,deadline-System.currentTimeMillis()));
         });
-        add(pauseButton);display();
+        add(pauseButton);
+        line(btn("−15s",()->adjust(-15)),btn("跳过",()->setEnd(0)),btn("＋15s",()->adjust(15)));
+        timeControls=panel.getChildAt(panel.getChildCount()-1);display();
         loadLabel=btn("",()->change(0,0));repLabel=btn("",()->change(1,0));
         line(btn("−",()->change(0,-1)),loadLabel,btn("＋",()->change(0,1)));
         line(btn("−",()->change(1,-1)),repLabel,btn("＋",()->change(1,1)));change(focus,0);
         TextView done=btn("记一组 · 休 "+sec+"s",this::saveSet);
         done.setBackground(capsule(accent()));done.setTextColor(Color.BLACK);add(done);
-        line(btn("−15s",()->adjust(-15)),btn("跳过",()->setEnd(0)),btn("＋15s",()->adjust(15)));
         add(btn("仅计时 "+sec+" 秒",()->setEnd(System.currentTimeMillis()+sec*1000L)));
         add(btn("休息时长 · "+sec+"s",()->{int[] list=presets();int i=0;while(i<list.length&&list[i]!=sec)i++;sec=list[(i+1)%list.length];prefs.edit().putInt("sec",sec).apply();home();}));
         add(btn("步长 "+kg(step)+" kg",()->{step=step==1?2:step==2?4:step==4?10:step==10?20:1;prefs.edit().putInt("step",step).apply();home();}));
@@ -188,6 +191,7 @@ public abstract class Wrist extends Activity implements SensorEventListener {
     }
     void setEnd(long end){
         storeTime(end,0);
+        if(end>0)scroll.post(()->scroll.fullScroll(View.FOCUS_UP));
     }
     void storeTime(long end,long remaining){
         deadline=end;paused=remaining;
@@ -198,7 +202,8 @@ public abstract class Wrist extends Activity implements SensorEventListener {
     void display(){
         long left=deadline-System.currentTimeMillis();
         if(left<=0&&deadline!=0){RestWake.finish(this,deadline);deadline=0;}
-        pauseButton.setVisibility(left>0||paused>0?View.VISIBLE:View.GONE);
+        int visibility=left>0||paused>0?View.VISIBLE:View.GONE;
+        clock.setVisibility(visibility);pauseButton.setVisibility(visibility);timeControls.setVisibility(visibility);
         pauseButton.setText(paused>0?"继续":"暂停");
         long s=(Math.max(left,paused)+999)/1000;
         clock.setText(s>0?String.format(Locale.ROOT,"%02d:%02d",s/60,s%60):"就绪");
