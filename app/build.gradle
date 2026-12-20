@@ -10,8 +10,8 @@ android {
         applicationId 'fit.pulse'
         minSdk 26
         targetSdk 34
-        versionCode 28
-        versionName '9.2.0-beta1'
+        versionCode 29
+        versionName '9.3.0-beta1'
     }
     sourceSets.main.java.srcDirs += 'src/compose/java'
     buildFeatures { compose true }

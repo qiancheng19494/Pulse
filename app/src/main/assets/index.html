@@ -353,8 +353,50 @@ body[data-light=true] .auth92{--text92:#17171a}
 .auth92 .danger92{color:var(--error92);margin-top:10px}
 @media(max-height:650px){.auth92 header{padding:0 0 12px}.auth92 header>svg{display:none}.auth92 h2{font-size:23px}}
 @media(prefers-reduced-motion:no-preference){.auth92 form{animation:enter92 .2s ease-out}@keyframes enter92{from{opacity:.35;transform:translateY(5px)}}}
+body{--surface93:#1c1c1e;--nav93:#222225e8;--accent93:#73baff;--stroke93:#ffffff19;--muted93:#b5b5bb;--shadow93:0 9px 24px #0003}
+body[data-light=true]{--surface93:white;--nav93:#fffffff0;--accent93:#005cbd;--stroke93:#13132610;--muted93:#626269;--shadow93:0 8px 26px #19193415}
+body[data-theme="0"]:not([data-glass=true]){background:#000}
+body[data-light=true][data-theme="0"]:not([data-glass=true]){background:#f2f2f7}
+#app .top{align-items:center;gap:10px}
+#app .top>div:first-child{flex:1}
+#app .top small{font-size:13px;font-weight:600;color:var(--muted93);margin-bottom:4px}
+#app .top h1{letter-spacing:-1px;font-size:clamp(28px,8vw,36px)}
+#app .top .circle{background:var(--surface93);color:var(--accent93);box-shadow:inset 0 0 0 1px var(--stroke93)}
+#app .week button{background:transparent;color:var(--muted93);box-shadow:none;border:none;gap:4px}
+#app .week button:not(.on) b{color:inherit}
+#app .week button.on{color:var(--green)}
+#app .week button.on b{background:var(--green);color:#111}
+body[data-light=true] #app .week button.on b{color:white}
+#app .summary93{padding:16px;background:var(--surface93);border-radius:26px;box-shadow:inset 0 0 0 1px var(--stroke93)}
+#app .summary93 .split{gap:8px}
+.summary93 h2{font-size:21px;margin:0;overflow-wrap:anywhere}
+.summary93 .split button{flex-shrink:0;color:var(--accent93);font-weight:550;font-size:15px}
+#app .summary93 .ringbox{background:none;box-shadow:none;border:0;padding:8px 0 18px;grid-template-columns:45% minmax(0,1fr);gap:6%;margin:0}
+#app .summary93 .stat{font-size:clamp(19px,5.3vw,24px);overflow-wrap:anywhere}
+#app .summary93 .stat small,#app .summary93 .stat span{color:var(--muted93);font-size:13px;font-weight:500;letter-spacing:0}
+body[data-light=true] #app .summary93 .stat:nth-child(1){color:#337809!important}
+body[data-light=true] #app .summary93 .stat:nth-child(2){color:#c71c47!important}
+body[data-light=true] #app .summary93 .stat:nth-child(3){color:#007090!important}
+#app .summary93>.pill{font-size:18px;min-height:54px}
+.actions93{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0 18px}
+.actions93 button{display:grid;justify-items:center;align-content:center;gap:7px;background:var(--surface93);border-radius:20px;padding:12px 2px;font-size:14px;font-weight:550}
+.actions93 svg{color:var(--accent93)}
+.actions93 button:first-child svg{color:var(--green)}
+.actions93 button:last-child svg{color:var(--purple)}
+#app details.more93{border-radius:22px;background:var(--surface93);padding:0 14px;margin:12px 0}
+.more93 summary{cursor:pointer;list-style:none;font-size:17px;font-weight:600;line-height:56px}
+.more93 summary:after{content:'＋';float:right;color:var(--accent93)}
+.more93[open] summary:after{content:'−'}
+.more93[open]{padding-bottom:10px!important}
+body #tabs{background:var(--nav93);border:1px solid var(--stroke93);box-shadow:var(--shadow93);backdrop-filter:blur(26px) saturate(165%);-webkit-backdrop-filter:blur(26px) saturate(165%)}
+body #tabs button{color:var(--muted93);font-size:12px;gap:3px}
+body #tabs button.on{color:var(--green);font-weight:700}
+#app button:focus-visible,#tabs button:focus-visible,.more93 summary:focus-visible{outline:2px solid var(--accent93);outline-offset:-2px}
+@media(prefers-reduced-motion:no-preference){.actions93 button,.summary93>.pill{transition:transform .16s ease,opacity .16s ease}.actions93 button:active,.summary93>.pill:active{transform:scale(.965)}}
+@media(prefers-reduced-transparency:reduce){body #tabs{background:var(--surface93);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(max-width:355px){#app .summary93{padding:12px}#app .summary93 .ringbox{grid-template-columns:40% minmax(0,1fr);gap:5%}#app .week b{width:30px;height:30px}}
 </style>
-<div id="float40" hidden><button onclick="adjust(-15)" aria-label="减少15秒">−15</button><button id="mini" hidden></button><button onclick="adjust(15)" aria-label="增加15秒">+15</button></div><div id="yay" role="status"></div><main id="app"></main><nav id="tabs"></nav><div id="mask" hidden><section class="sheet" role="dialog" aria-modal="true" id="sheet"></section></div>
+<div id="float40" hidden><button onclick="adjust(-15)" aria-label="减少15秒">−15</button><button id="mini" hidden></button><button onclick="adjust(15)" aria-label="增加15秒">+15</button></div><div id="yay" role="status"></div><main id="app"></main><nav id="tabs" aria-label="主导航"></nav><div id="mask" hidden><section class="sheet" role="dialog" aria-modal="true" id="sheet"></section></div>
 <input id="camera" type="file" accept="image/*" capture="environment" hidden><input id="album" type="file" accept="image/*" hidden>
 <script>
 const $=id=>document.getElementById(id),green='#b4fa38',pink='#ff426b',blue='#45dafa',colors=[green,pink,blue];
@@ -972,10 +1014,10 @@ function heading(s,action='',fn=''){return `<div class="split heading"><h2>${s}<
 function line(ic,s,desc,fn,end=icon(4,16)){return `<button class="line" onclick="${fn}">${typeof ic==='number'?'<span class="tile">'+icon(ic)+'</span>':ic}<span class="grow"><b>${s}</b><small>${desc}</small></span>${end}</button>`}
 const card=s=>'<div class="card list">'+s+'</div>'
 function day(i){let d=new Date(date);d.setDate(d.getDate()+i-dow(d));return d}
-function calendar(){return '<div class="week">'+[...week].map((x,i)=>{let d=day(i);return `<button class="${i===dow(date)?'on':''}" onclick="date=day(${i});render()">${x}<b>${d.getDate()}</b><i style="background:${count(plan(d),d)?green:plan(d).ids.length?'#69696f':'transparent'}"></i></button>`}).join('')+'</div>'}
+function calendar(){return '<div class="week">'+[...week].map((x,i)=>{let d=day(i);return `<button class="${i===dow(date)?'on':''}" aria-pressed="${i===dow(date)}" onclick="date=day(${i});render()">${x}<b>${d.getDate()}</b><i style="background:${count(plan(d),d)?green:plan(d).ids.length?'#69696f':'transparent'}"></i></button>`}).join('')+'</div>'}
 function rings(){
 let p=plan(),data=[count(p),...stats(meals().flatMap(m=>m.items))],goal=[totalOf(p),...db.goals]
-return `<button class="card ringbox" onclick="settings()"><svg width="100%" viewBox="0 0 170 170">${colors.map((c,i)=>{let r=73-22*i,len=2*Math.PI*r;return `<g fill="none" stroke="${c}" stroke-width="18"><circle cx="85" cy="85" r="${r}" opacity=".2"/><circle cx="85" cy="85" r="${r}" stroke-dasharray="${len*Math.min(1,data[i]/(goal[i]||1))} ${len+1}" transform="rotate(-90 85 85)" stroke-linecap="round"/></g><circle cx="85" cy="${85-r}" r="9" fill="${c}"/><path d="M80 ${85-r}h10m-4-4 4 4-4 4" fill="none" stroke="#101010" stroke-width="2" stroke-linecap="round"/>`}).join('')}</svg><div>${data.map((v,i)=>`<div class="stat" style="color:${colors[i]}"><small>${['训练','摄入热量','蛋白质'][i]}</small>${!goal[i]?'休息日':v+'<span> / '+goal[i]+' '+['组','千卡','克'][i]+'</span>'}</div>`).join('')}</div></button>`}
+return `<button class="card ringbox" title="调整每日目标" onclick="settings()"><svg width="100%" viewBox="0 0 170 170">${colors.map((c,i)=>{let r=73-22*i,len=2*Math.PI*r;return `<g fill="none" stroke="${c}" stroke-width="18"><circle cx="85" cy="85" r="${r}" opacity=".2"/><circle cx="85" cy="85" r="${r}" stroke-dasharray="${len*Math.min(1,data[i]/(goal[i]||1))} ${len+1}" transform="rotate(-90 85 85)" stroke-linecap="round"/></g><circle cx="85" cy="${85-r}" r="9" fill="${c}"/><path d="M80 ${85-r}h10m-4-4 4 4-4 4" fill="none" stroke="#101010" stroke-width="2" stroke-linecap="round"/>`}).join('')}</svg><div>${data.map((v,i)=>`<div class="stat" style="color:${colors[i]}"><small>${['训练','摄入热量','蛋白质'][i]}</small>${!goal[i]?'休息日':v+'<span> / '+goal[i]+' '+['组','千卡','克'][i]+'</span>'}</div>`).join('')}</div></button>`}
 const buddy=done=>`<svg style="filter:hue-rotate(${[0,130,265,195,330][db.hat40||0]}deg)" viewBox="0 0 180 190" aria-hidden="true">
 <defs><linearGradient id="pear" x2=".3" y2="1"><stop stop-color="#f1ffa0"/><stop offset=".68" stop-color="#c0fb47"/><stop offset="1" stop-color="#91d73c"/></linearGradient><g id="star"><path d="M0-12Q1-2 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12" fill="#fff8c4"/></g></defs>
 <ellipse cx="95" cy="164" rx="64" ry="9" fill="#38236e" opacity=".22"/>
@@ -1009,17 +1051,26 @@ function hero(){
  return `<div class="card hero ${done?'finished':''}">${buddy(done)}<div><b class="green">${done?'✓　今日达成':!all?'轻松恢复':n?'状态在线，再来一组':'准备好，开练！'}</b><h3>${esc(p.name)}</h3><small>${all?p.ids.length+' 个动作 · '+n+' / '+all+' 组':'给身体一点充电时间'}</small>${all?'<div class="track"><div style="width:'+n/all*100+'%"></div></div>':''}${button(!all?'安排训练':done?'查看记录':icon(9,16,true)+(n?'继续训练':'开始训练'),all?'train()':'edit()')}</div></div>`
 }
 function quickIcon(i){return '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="'+['M9 2h6m-3 0v3M20 5l-2 2M12 13l3-4M12 5a8.5 8.5 0 1 0 .01 0','M10 4Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 4ZM19 2v6m-3-3h6','M4 19v-5m5 5V9m5 10v-7m5 7V4'][i]+'"/></svg>'}
-function home(){
- const [k,p]=stats(meals().flatMap(m=>m.items))
- const metric=(name,value,unit,limit,tint)=>`<button onclick="go(3)" class="meter56" style="--tint:${tint}"><small>${name}　›</small><strong>${value}</strong> <small> / ${limit} ${unit}</small><span><i style="width:${Math.min(100,value/Math.max(1,limit)*100)}%"></i></span></button>`
- return head(key(date)===today()?'今天':'每日摘要')+calendar()+hero()+quickHub70()+(key(date)===today()?'<div id="healthHome90">'+healthCard90()+'</div>':'')+center40()+
- '<div class="split title56"><h2>饮食进度</h2><button onclick="newMeal()">'+icon(3,18)+' 拍照记录</button></div><div class="grid56">'+metric('能量',k,'千卡',db.goals[0],'var(--green)')+metric('蛋白质',p,'克',db.goals[1],'var(--purple)')+'</div>'+
- '<div class="split title56"><h2>训练与恢复</h2><button onclick="timerPage()">计时器　›</button></div>'+
- card(line(2,'训练状态',energyLabels[db.energy?.[key(date)]]||'记录感受 · 查看近 28 天训练量','readiness()')+line(1,'3D 肌群与恢复','15 区热力 · 组数与容量趋势','atlas26()')+line(0,'身体变化','体重、体脂率与围度 · 比较周期均值','insight55()'))+
- hub30()+ '<div class="row tools">'+button(quickIcon(0)+'组间复盘','review52()')+button(quickIcon(1)+'AI 教练','aiHub()')+button(quickIcon(2)+'训练周报','review()')+'</div>'+
- '<div class="split extraTools"><button onclick="heatMap()">肌群热力图　›</button><button onclick="trend()">身体趋势　›</button><button onclick="vault()">备份　›</button></div>'+
- '<div class="workTitle"><h2>每日进度</h2><button onclick="edit()">调整计划</button></div>'+rings()+entry()
+function summary93(){
+ const p=plan(),total=totalOf(p),done=count(p)
+ const label=!total?'安排训练':done>=total?'查看记录':done?'继续训练':'按组训练'
+ const control=button((total&&done<total?icon(9,18,true):'')+label,total?'train()':'edit()')
+ const watch='<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="5"/><path d="M8 5l1-3h6l1 3M8 19l1 3h6l1-3M12 8v4l3 2"/></svg>'
+ return '<section class="card summary93"><div class="split"><h2>'+esc(p.name)+'</h2><button onclick="edit()">调整计划</button></div>'+rings()+control+'</section>'+
+ '<div class="actions93"><button onclick="timerPage()">'+quickIcon(0)+'组间计时</button><button onclick="newMeal()">'+icon(3,26)+'拍照记录</button><button onclick="wrist70()">'+watch+'手表</button></div>'
 }
+function home(){
+ const current=key(date)===today()
+ return head(current?'今天':'每日摘要')+calendar()+summary93()+
+ (current?'<div id="healthHome90">'+healthCard90()+'</div>':'')+center40()+
+ '<div class="split title56"><h2>训练与恢复</h2><button onclick="report70()">周刊　›</button></div>'+
+ card(line(2,'训练状态',energyLabels[db.energy?.[key(date)]]||'记录感受 · 查看近 28 天训练量','readiness()')+line(1,'3D 肌群与恢复','15 区热力 · 组数与容量趋势','atlas26()')+line(0,'身体变化','体重、体脂率与围度 · 比较周期均值','insight55()'))+
+ '<div class="row tools">'+button(quickIcon(0)+'组间复盘','review52()')+button(quickIcon(1)+'AI 教练','aiHub()')+button(quickIcon(2)+'训练周报','review()')+'</div>'+
+ '<details class="more93" ontoggle="more93=this.open"'+(more93?' open':'')+'><summary>训练看板与更多工具</summary>'+
+ line(2,'训练看板','原生快记 · 腕上记录 · 训练对比','board70()')+line(2,'设备与计划','蓝牙传组 · 健康与运动 · 七日餐单','hub80()')+
+ '<div class="split extraTools"><button onclick="heatMap()">肌群热力图　›</button><button onclick="trend()">身体趋势　›</button><button onclick="vault()">备份　›</button></div></details>'+hub30()+entry()
+}
+let more93=false
 function go(i){
  const prev=tab
  tab=i;closeSheet();render();window.scrollTo(0,0)
@@ -1847,10 +1898,10 @@ function petStats(){
 function studio(){
  let {level,days,sets}=petStats()
  let awards=[['初次出击',sets,1],['三日同行',days,3],['百组挑战',sets,100],['吨位突破',Math.round(Object.keys(db.logs).reduce((a,k)=>a+volume(k),0)),1000],['营养日记',db.meals.length,5]]
- modal('律动 · 9.2.0 Beta 1',`<div class="pace pet" onclick="wardrobe40()">${buddy(sets>0)}<small>训练伙伴　LV.${level}</small><h2>${esc(db.pet||'小动')}</h2><p>一起训练了 ${days} 天</p><progress max="15" value="${sets%15}"></progress><small>再练 ${15-sets%15} 组升级</small></div><div class="row micro">${['青柠','蜜桃','冰川','紫莓'].map((x,i)=>`<button onclick="db.theme=${i};save();render();studio()">${i===(db.theme||0)?'✓ ':''}${x}</button>`).join('')}</div><div class="row"><input maxlength="12" id="petName" placeholder="给伙伴起名字"><button class="link" onclick="db.pet=$('petName').value.trim();save();render();studio()">保存</button></div>`+themePanel()+button('账户、加密同步与反馈','account()','secondary gap')+button('检查更新','updatePage()','secondary gap')+'<h2>成就</h2>'+awards.map(([s,n,t])=>`<div class="split"><b>${s}</b><p class="green">${n>=t?'✓ 已解锁':n+' / '+t}</p></div>`).join(''))
+ modal('律动 · 9.3.0 Beta 1',`<div class="pace pet" onclick="wardrobe40()">${buddy(sets>0)}<small>训练伙伴　LV.${level}</small><h2>${esc(db.pet||'小动')}</h2><p>一起训练了 ${days} 天</p><progress max="15" value="${sets%15}"></progress><small>再练 ${15-sets%15} 组升级</small></div><div class="row micro">${['青柠','蜜桃','冰川','紫莓'].map((x,i)=>`<button onclick="db.theme=${i};save();render();studio()">${i===(db.theme||0)?'✓ ':''}${x}</button>`).join('')}</div><div class="row"><input maxlength="12" id="petName" placeholder="给伙伴起名字"><button class="link" onclick="db.pet=$('petName').value.trim();save();render();studio()">保存</button></div>`+themePanel()+button('账户、加密同步与反馈','account()','secondary gap')+button('检查更新','updatePage()','secondary gap')+'<h2>成就</h2>'+awards.map(([s,n,t])=>`<div class="split"><b>${s}</b><p class="green">${n>=t?'✓ 已解锁':n+' / '+t}</p></div>`).join(''))
 }
 function entry(){
- return `<div class="row micro"><button onclick="studio()">${esc(db.pet||'小动')} · Lv.${petStats().level}　›</button><button onclick="account()">账户与同步</button><button id="updateBadge" onclick="updatePage()">${available?'发现新版':'9.2.0 Beta 1'}</button></div>`
+ return `<div class="row micro"><button onclick="studio()">${esc(db.pet||'小动')} · Lv.${petStats().level}　›</button><button onclick="account()">账户与同步</button><button id="updateBadge" onclick="updatePage()">${available?'发现新版':'9.3.0 Beta 1'}</button></div>`
 }
 function toggleModel(btn){btn.textContent=btn.textContent==='暂停'?'播放':'暂停'}
 function model(i,from){
@@ -2014,7 +2065,7 @@ function adminPage(id){task(async()=>{
  modal('公测管理','<p>'+r.users+' 个账户 · '+r.synced+' 个云备份</p><p>备份覆盖率 '+(r.users?Math.round(100*r.synced/r.users)+'%':'暂无账户')+' · 当前列表 '+r.notes.length+' 条反馈</p>'+r.notes.map(n=>card('<p style="overflow-wrap:anywhere">'+esc(n[1])+'</p>'+button('标记处理完成','adminPage('+n[0]+')','secondary'))).join(''),account)
 })}
 function updatePage(){
- modal('版本与更新','<p>律动 9.2.0 Beta 1 · Build 28</p><p>开发者 吴悠 · © 2026 律动 Pulse</p><p>训练记录默认保存在本机。</p><div class="deck30"><small>9.2 新功能</small><h2>账户与同步</h2><p>登录和注册分开显示，支持确认密码、显示密码和输入提示。</p><div class="split"><button onclick="builder29()">定制训练周期 ›</button><button onclick="summary30()">训练复盘 ›</button></div></div>'+(window.Cloud?'<p>启动自动检测版本，更新由安卓系统确认安装。</p>'+button('检查安卓更新','Cloud.check(true)'):'<p>联网打开会自动获取新版。刷新前请保存尚未提交的记录。</p>'+button('刷新网页版','location.reload()')+'<p><a style="color:var(--green)" href="./Pulse-5.6.0.apk">下载 Android 公测版</a></p>'),studio)
+ modal('版本与更新','<p>律动 9.3.0 Beta 1 · Build 29</p><p>开发者 吴悠 · © 2026 律动 Pulse</p><p>训练记录默认保存在本机。</p><div class="deck30"><small>9.3 新功能</small><h2>每日摘要</h2><p>训练和饮食圆环移到首屏，组间计时、拍照记录和手表一键直达。</p><div class="split"><button onclick="builder29()">定制训练周期 ›</button><button onclick="summary30()">训练复盘 ›</button></div></div>'+(window.Cloud?'<p>启动自动检测版本，更新由安卓系统确认安装。</p>'+button('检查安卓更新','Cloud.check(true)'):'<p>联网打开会自动获取新版。刷新前请保存尚未提交的记录。</p>'+button('刷新网页版','location.reload()')+'<p><a style="color:var(--green)" href="./Pulse-5.6.0.apk">下载 Android 公测版</a></p>'),studio)
 }
 function updateFound(){available=true;if($('updateBadge'))$('updateBadge').textContent='发现新版'}
 if(window.Cloud)window.Cloud.check(false)
@@ -2880,7 +2931,7 @@ function tools40(){
  ['身体变化','7、14、28 天周期均值','insight55()'],
  ['组间复盘','实际时长与目标 · 调整下次休息','review52()'],
  ['3D 肌群与恢复','15 区热力 · 7 天与 28 天对比','atlas26()'],
- ['律动 9.2','腕上训练 · 七日餐单 · 立体示意','hub80()'],
+ ['律动 9.3','腕上训练 · 七日餐单 · 立体示意','hub80()'],
  ['搭子周榜','双人周挑战 · 自愿分享与鼓励','challenge50()'],
  ['预算选餐','免加热 · 按蛋白质成本筛选','canteen50()'],
  ['桌面与手表','桌面进度 · 手表通知','widgetPage50()'],
@@ -3993,9 +4044,6 @@ function aliases70(s){
 function catalogPicker70(){
  return '<div class="chips">'+['全部','动作与器械','节奏变式','自建'].map((t,i)=>'<button aria-pressed="'+(scope70===i)+'" class="'+(scope70===i?'on':'')+'" onclick="scope70='+i+';page70=60;render()">'+t+'</button>').join('')+'</div><small>736 个动作及器械变式 · 464 个节奏变式</small><button class="link" onclick="brand70()">品牌索引 ›</button>'
 }
-function quickHub70(){
- return '<div class="hub70">'+button('按组训练','train()')+button('手表','wrist70()','secondary')+button('周刊','report70()','secondary')+'</div>'+line(2,'训练看板','原生快记 · 腕上记录 · 训练对比','board70()')+line(2,'律动 9.2','蓝牙传组 · 健康与运动 · 七日餐单','hub80()')
-}
 function restState71(){
  return {end:clock.end||0,seconds:remain()||-over52()||0,paused:!!clock.pause,record:!!actual52()&&key(date)===today()}
 }
@@ -4121,7 +4169,7 @@ function testWrist70(){
 }
 function diagnose70(){
  const a=window.Pulse,n=a?.diagnosticCount?.()??-1
- modal('运行诊断','<div class="card"><p>律动 9.2 Beta 1 · 28</p><p>本机保存　'+(volatile?'失败，请导出备份':'未发现写入错误')+'</p><p>手机通知　'+(a?.alertsAllowed?.()?'允许':'请检查设置')+'</p><p>未捕获异常　'+(n<0?'未启用':n+' 次')+'</p></div><p>仅统计启用后本机 Android 进程的未捕获异常次数。不会保存堆栈或上传数据。关闭时清零。</p>'+
+ modal('运行诊断','<div class="card"><p>律动 9.3 Beta 1 · 29</p><p>本机保存　'+(volatile?'失败，请导出备份':'未发现写入错误')+'</p><p>手机通知　'+(a?.alertsAllowed?.()?'允许':'请检查设置')+'</p><p>未捕获异常　'+(n<0?'未启用':n+' 次')+'</p></div><p>仅统计启用后本机 Android 进程的未捕获异常次数。不会保存堆栈或上传数据。关闭时清零。</p>'+
  (a?.diagnostics?button(n<0?'启用本机异常计数':'关闭并清空计数','Pulse.diagnostics('+(n<0)+');diagnose70()','secondary gap'):'')+button('导出加密备份','vault()','gap')+button('数据与隐私','privacy40()','link'),tools40)
 }
 function weekly70(end=date){
