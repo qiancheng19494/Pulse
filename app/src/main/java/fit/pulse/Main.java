@@ -10,6 +10,7 @@ import java.io.ByteArrayOutputStream;
 
 public final class Main extends Activity implements ValueCallback<String> {
     WebView web;
+    TrainingBoard board;
     private final Coach coach=new Coach(this);
     ValueCallback<Uri[]> chooser;
     @Override public void onCreate(Bundle state) {
@@ -75,7 +76,18 @@ public final class Main extends Activity implements ValueCallback<String> {
         }
         @JavascriptInterface public void trainingBoard(String json){
             if(json==null||json.length()>30000)return;
-            runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())new TrainingBoard(Main.this).show(json);});
+            runOnUiThread(()->{
+                if(isFinishing()||isDestroyed())return;
+                try{
+                    org.json.JSONObject data=new org.json.JSONObject(json);
+                    if(board!=null)board.dialog.dismiss();
+                    board=new TrainingBoard(Main.this,data.optBoolean("light"),data.optInt("theme"));
+                    board.show(data);
+                }catch(org.json.JSONException e){toast("无法读取训练计划");}
+            });
+        }
+        @JavascriptInterface public void boardClock(int token,long end,int seconds,boolean paused,boolean record){
+            runOnUiThread(()->{if(board!=null)board.clock(token,end,seconds,paused,record);});
         }
         @JavascriptInterface public int diagnosticCount(){
             android.content.SharedPreferences p=getSharedPreferences("diagnostics",0);
@@ -239,6 +251,7 @@ public final class Main extends Activity implements ValueCallback<String> {
         },"PulseFile").start();
     }
     @Override protected void onDestroy() {
+        if(board!=null)board.dialog.dismiss();
         coach.close();
 
         web.destroy();

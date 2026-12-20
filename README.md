@@ -1,4 +1,4 @@
-# 律动 Pulse 7.0 Beta 1
+# 律动 Pulse 7.1 Beta 1
 
 [测试版使用说明与兼容清单](BETA.md) · [稳定版下载](https://wuyolo.com/pulse/)
 

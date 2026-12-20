@@ -264,6 +264,11 @@ body[data-glass=true] .card{background:color-mix(in srgb,var(--panel) 86%,transp
 .bars70 i{display:block;border-radius:8px;margin:5px auto;background:currentColor;opacity:.74;width:72%}
 #remember70{width:auto;accent-color:var(--green)}
 @media(prefers-reduced-motion:no-preference){.hub70 .pill:active{transform:scale(.96)}.bars70 i{transform-origin:bottom;animation:rise70 .3s ease-out}@keyframes rise70{from{transform:scaleY(.2)}}}
+#tabs::before{content:"";pointer-events:none;position:absolute;inset:5px auto 5px 5px;width:calc((100% - 10px)/4);border-radius:40px;background:#ffffff18;box-shadow:inset 0 1px 1px #ffffff28;transform:translateX(var(--slot71,0%))}
+#tabs button{position:relative;min-width:0;flex:1 1 0}
+#tabs button.on{background:transparent}
+body[data-light=true] #tabs::before{background:#0000000c;box-shadow:inset 0 1px 1px #0000000b}
+@media(prefers-reduced-motion:no-preference){#tabs::before{transition:transform .28s cubic-bezier(.22,.8,.21,1)}}
 </style>
 <div id="float40" hidden><button onclick="adjust(-15)" aria-label="减少15秒">−15</button><button id="mini" hidden></button><button onclick="adjust(15)" aria-label="增加15秒">+15</button></div><div id="yay" role="status"></div><main id="app"></main><nav id="tabs"></nav><div id="mask" hidden><section class="sheet" role="dialog" aria-modal="true" id="sheet"></section></div>
 <input id="camera" type="file" accept="image/*" capture="environment" hidden><input id="album" type="file" accept="image/*" hidden>
@@ -931,8 +936,14 @@ function home(){
  '<div class="split extraTools"><button onclick="heatMap()">肌群热力图　›</button><button onclick="trend()">身体趋势　›</button><button onclick="vault()">备份　›</button></div>'+
  '<div class="workTitle"><h2>每日进度</h2><button onclick="edit()">调整计划</button></div>'+rings()+entry()
 }
-function go(i){tab=i;closeSheet();render();window.scrollTo(0,0)}
-function render(){widget50();stylePulse();$('app').innerHTML=(volatile?'<p class="danger">本机存储不可用，记录可能丢失</p>':'')+[home,library,plans,diet][tab]();$('tabs').innerHTML=['摘要','动作','计划','饮食'].map((s,i)=>`<button class="${tab===i?'on':''}" onclick="go(${i})">${icon(i,25)}${s}</button>`).join('')}
+function go(i){
+ const prev=tab
+ tab=i;closeSheet();render();window.scrollTo(0,0)
+ if(i!==prev&&window.matchMedia?.('(prefers-reduced-motion:no-preference)').matches){
+  $('app').animate?.([{opacity:.75,transform:'translateX('+(i>prev?10:-10)+'px)'},{opacity:1,transform:'none'}],{duration:175,easing:'ease-out'})
+ }
+}
+function render(){widget50();stylePulse();$('app').innerHTML=(volatile?'<p class="danger">本机存储不可用，记录可能丢失</p>':'')+[home,library,plans,diet][tab]();$('tabs').style.setProperty?.('--slot71',tab*100+'%');$('tabs').innerHTML=['摘要','动作','计划','饮食'].map((s,i)=>`<button aria-current="${tab===i?'page':'false'}" class="${tab===i?'on':''}" onclick="go(${i})">${icon(i,25)}${s}</button>`).join('')}
 let backFn=null
 function modal(title,body,back=null,keep=false){shutdown40();let scroll=keep?$('sheet').scrollTop:0;backFn=back;$('mask').hidden=false;document.body.style.overflow='hidden';$('sheet').innerHTML=`<div class="bar"><b>${title}</b><button class="circle" aria-label="关闭" onclick="dismiss()">${icon(5,19)}</button></div>`+body;$('sheet').scrollTop=scroll}
 function closeSheet(){shutdown40();pending=0;source54=null;$('mask').hidden=true;document.body.style.overflow='';backFn=null}
@@ -1303,7 +1314,7 @@ function shortTime(t){return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();nativeTimer()}})
 function tick(){
 if(window.Pulse?.changes){const state=window.Pulse.changes();if(state){let [previous,end]=state.split(',').map(Number);if(previous===clock.end){clock.end=end;if(!end)clock={};else clock.total=Math.max(remain(),clock.total);db.clock=clock;save()}}}
-let t=remain();restSignals(t)
+let t=remain();restSignals(t);syncBoard71()
  if(player27&&db.voice&&t>0&&t<=10&&!clock.pause&&player27.volume>.28&&player27.old40==null){player27.old40=player27.volume;player27.volume=.28}
  if(player27&&player27.old40!=null&&(!db.voice||!t||t>10||clock.pause)){player27.volume=player27.old40;delete player27.old40}
 if(!t&&clock.end&&!clock.finished){clock.finished=true;sayRest();if(!window.Pulse&&db.buzz!==false&&typeof navigator!=='undefined')navigator.vibrate?.([200,120,200]);db.clock=clock;save()}
@@ -1358,7 +1369,7 @@ function heatMap(){
 }
 function progression(i,p=plan()){
  if(p.name?.includes('减量'))return {msg:'本周减量，暂停加重建议。'}
- const hist=historyFor(i,serial(key(date))>serial(today())?today():key(date)),v=p.custom?.[i]||{},target=String(v.reps||ex[i][3]),num=+(target.match(/\d+/)||[])[0],unit=target.includes('每侧')?'次/侧':'次'
+ const hist=historyFor(i,serial(key(date))>serial(today())?key(shift30(new Date(),1)):key(date)),v=p.custom?.[i]||{},target=String(v.reps||ex[i][3]),num=+(target.match(/\d+/)||[])[0],unit=target.includes('每侧')?'次/侧':'次'
  if(!num||! /^(每侧\s*)?\d+\s*次$/.test(target.trim())||target.includes('秒')||/辅助|自重/.test(ex[i][0])||!hist.length)return null
  let last=hist[0].rows,base=last[0].kg
  if(!base||last.some(r=>r.unit!==unit||r.kg!==base))return null
@@ -1665,7 +1676,7 @@ function toggleSet(i,j){
 
 function notificationOption(){return window.Pulse?button('允许锁屏倒计时通知','Pulse.enableNotifications()','secondary gap')+'<p class="sub">请允许应用通知和锁屏显示。系统勿扰、节电设置及强行停止会影响提醒。</p>':'<p class="sub">锁屏通知仅在 Android 安装包中提供。</p>'}
 function timerSettings(){lastScroll=$('sheet').scrollTop;modal('休息提醒','<p class="sub">自适应按本组感受在原定时间上加时。复合动作适中加 15 秒，吃力加 45 秒，其他动作吃力加 30 秒。同动作连续两组吃力再加 15 秒，自动休息上限 900 秒。记录实绩后可在倒计时中更改感受。</p>'+card([['adaptive','自适应组间休息'],['early','还剩 10 秒时振动'],['five41','最后 5 秒逐秒振动（需开启振动）'],['voice','结束时播报下一组目标'],['sound','到时提示音'],['buzz','到时振动']].map(([k,s])=>`<label class="check"><input type="checkbox" ${(k==='sound'||k==='buzz'?db[k]!==false:db[k])?'checked':''} onchange="db['${k}']=this.checked;syncClock()">${s}</label>`).join(''))+notificationOption()+button('返回训练','train(true)'),()=>train(true))}
-setInterval(()=>{if(db.duo42)paint42();if(clock.end&&!clock.pause&&!clock.finished)tick()},250)
+setInterval(()=>{if(db.duo42)paint42();if(clock.end&&!clock.pause&&!clock.finished)tick();else if(boardState70)syncBoard71()},250)
 const mealNames=['早餐','午餐','晚餐','加餐']
 function summary(items){let [k,p]=stats(items);return k+' 千卡 · '+p+' 克蛋白质'}
 function diet(){let a=meals(),[k,p]=stats(a.flatMap(m=>m.items));return head('饮食','newMeal()',6)+calendar()+button('七日饮食与身体档案','journal70()','secondary gap')+`<div class="card"><small>已记录热量 · 千卡</small><div class="big" style="color:${pink}">${k} <span class="sub" style="display:inline">/ ${db.goals[0]}</span></div><p style="color:${blue}">蛋白质　${p} / ${db.goals[1]} 克</p>${button(icon(3)+' 拍照记饮食','newMeal()')}</div>`+button('按预算选餐 · 每元蛋白质','canteen50()','secondary gap')+card(line(3,'校园三餐','食堂午餐 · 免烹饪早晚餐 · 自定预算','campus()'))+button('校园账本 · 记录实际支出','ledger40()','secondary gap')+heading('餐次记录','手动添加','newMeal(false)')+card(a.map(m=>line(m.img?'<img class="thumb" alt="餐照" src="'+m.img+'">':13,m.type+' · '+stats(m.items)[0]+' 千卡',m.items.map(x=>esc(x.n)+' '+x.g+'g').join('、'),'modify('+m.id+')')).join('')||'<div class="empty">当天还没有饮食记录</div>')+'<p class="sub">按可食部分重量估算，烹调油和酱料需另计。包装食品请以营养标签为准。</p>'}
@@ -1752,10 +1763,10 @@ function petStats(){
 function studio(){
  let {level,days,sets}=petStats()
  let awards=[['初次出击',sets,1],['三日同行',days,3],['百组挑战',sets,100],['吨位突破',Math.round(Object.keys(db.logs).reduce((a,k)=>a+volume(k),0)),1000],['营养日记',db.meals.length,5]]
- modal('律动 · 7.0.0 Beta 1',`<div class="pace pet" onclick="wardrobe40()">${buddy(sets>0)}<small>训练伙伴　LV.${level}</small><h2>${esc(db.pet||'小动')}</h2><p>一起训练了 ${days} 天</p><progress max="15" value="${sets%15}"></progress><small>再练 ${15-sets%15} 组升级</small></div><div class="row micro">${['青柠','蜜桃','冰川','紫莓'].map((x,i)=>`<button onclick="db.theme=${i};save();render();studio()">${i===(db.theme||0)?'✓ ':''}${x}</button>`).join('')}</div><div class="row"><input maxlength="12" id="petName" placeholder="给伙伴起名字"><button class="link" onclick="db.pet=$('petName').value.trim();save();render();studio()">保存</button></div>`+themePanel()+button('账户、加密同步与反馈','account()','secondary gap')+button('检查更新','updatePage()','secondary gap')+'<h2>成就</h2>'+awards.map(([s,n,t])=>`<div class="split"><b>${s}</b><p class="green">${n>=t?'✓ 已解锁':n+' / '+t}</p></div>`).join(''))
+ modal('律动 · 7.1.0 Beta 1',`<div class="pace pet" onclick="wardrobe40()">${buddy(sets>0)}<small>训练伙伴　LV.${level}</small><h2>${esc(db.pet||'小动')}</h2><p>一起训练了 ${days} 天</p><progress max="15" value="${sets%15}"></progress><small>再练 ${15-sets%15} 组升级</small></div><div class="row micro">${['青柠','蜜桃','冰川','紫莓'].map((x,i)=>`<button onclick="db.theme=${i};save();render();studio()">${i===(db.theme||0)?'✓ ':''}${x}</button>`).join('')}</div><div class="row"><input maxlength="12" id="petName" placeholder="给伙伴起名字"><button class="link" onclick="db.pet=$('petName').value.trim();save();render();studio()">保存</button></div>`+themePanel()+button('账户、加密同步与反馈','account()','secondary gap')+button('检查更新','updatePage()','secondary gap')+'<h2>成就</h2>'+awards.map(([s,n,t])=>`<div class="split"><b>${s}</b><p class="green">${n>=t?'✓ 已解锁':n+' / '+t}</p></div>`).join(''))
 }
 function entry(){
- return `<div class="row micro"><button onclick="studio()">${esc(db.pet||'小动')} · Lv.${petStats().level}　›</button><button onclick="account()">云同步</button><button id="updateBadge" onclick="updatePage()">${available?'发现新版':'7.0.0 Beta 1'}</button></div>`
+ return `<div class="row micro"><button onclick="studio()">${esc(db.pet||'小动')} · Lv.${petStats().level}　›</button><button onclick="account()">云同步</button><button id="updateBadge" onclick="updatePage()">${available?'发现新版':'7.1.0 Beta 1'}</button></div>`
 }
 function toggleModel(btn){btn.textContent=btn.textContent==='暂停'?'播放':'暂停'}
 function model(i,from){
@@ -1854,7 +1865,7 @@ function adminPage(id){task(async()=>{
  modal('公测管理','<p>'+r.users+' 个账户 · '+r.synced+' 个云备份</p>'+r.notes.map(n=>card('<p style="overflow-wrap:anywhere">'+esc(n[1])+'</p>'+button('标记处理完成','adminPage('+n[0]+')','secondary'))).join(''),account)
 })}
 function updatePage(){
- modal('版本与更新','<p>律动 7.0.0 Beta 1 · Build 23</p><p>开发者 吴悠 · © 2026 律动 Pulse</p><p>训练记录默认保存在本机。</p><div class="deck30"><small>7.0 新功能</small><h2>训练中心</h2><p>训练看板、手表提醒、动作节奏变式与周刊。</p><div class="split"><button onclick="builder29()">定制训练周期 ›</button><button onclick="summary30()">训练复盘 ›</button></div></div>'+(window.Cloud?'<p>启动自动检测版本，更新由安卓系统确认安装。</p>'+button('检查安卓更新','Cloud.check(true)'):'<p>联网打开会自动获取新版。刷新前请保存尚未提交的记录。</p>'+button('刷新网页版','location.reload()')+'<p><a style="color:var(--green)" href="./Pulse-5.6.0.apk">下载 Android 公测版</a></p>'),studio)
+ modal('版本与更新','<p>律动 7.1.0 Beta 1 · Build 24</p><p>开发者 吴悠 · © 2026 律动 Pulse</p><p>训练记录默认保存在本机。</p><div class="deck30"><small>7.1 新功能</small><h2>训练中心</h2><p>原生看板快捷计时、训练进度环、快记后自动返回与两周训练建议。</p><div class="split"><button onclick="builder29()">定制训练周期 ›</button><button onclick="summary30()">训练复盘 ›</button></div></div>'+(window.Cloud?'<p>启动自动检测版本，更新由安卓系统确认安装。</p>'+button('检查安卓更新','Cloud.check(true)'):'<p>联网打开会自动获取新版。刷新前请保存尚未提交的记录。</p>'+button('刷新网页版','location.reload()')+'<p><a style="color:var(--green)" href="./Pulse-5.6.0.apk">下载 Android 公测版</a></p>'),studio)
 }
 function updateFound(){available=true;if($('updateBadge'))$('updateBadge').textContent='发现新版'}
 if(window.Cloud)window.Cloud.check(false)
@@ -2711,6 +2722,7 @@ function heard40(s){
 }
 function tools40(){
  modal('训练中心',card([
+ ['下次训练建议','未来两周 · 上次实绩与吃力记录','nextCoach71()'],
  ['训练看板','原生快记 · 逐组进度','board70()'],
  ['训练周刊','训练量对比 · 活跃肌群 · 训练搭子','report70()'],
  ['手表与提醒','三星 · OPPO · 测试通知','wrist70()'],
@@ -3454,25 +3466,27 @@ async function scanPacket(file){
 
 
 let pendingSet50=null
-function openSet50(){
+function openSet50(board=false){
  const p=plan(),next=nextSet(p)
  if(!next||!window.Pulse?.setScreen50)return
  const [i,j]=next,v=p.custom?.[i]||{},target=v.reps||ex[i][3]
  const unit=target.includes('秒')?'秒':target.includes('每侧')?'次/侧':'次'
  const kg=Math.round(100*(v.kg||0)),n=+(target.match(/\d+/)?.[0]||1)
- pendingSet50={i,j,k:key(date),unit,before:JSON.stringify(p),day:today()}
+ pendingSet50={board,i,j,k:key(date),unit,before:JSON.stringify(p),day:today()}
  const args=[ex[i][0],count(p)+' / '+totalOf(p)+' 组  ·  当前第 '+(j+1)+' 组','目标 '+target+' · 组间 '+secsOf(p,i)+' 秒',unit,kg,Math.min(7200,Math.max(1,n)),Math.round((step42()||1)*100)]
  if(window.Pulse.setScreen60)window.Pulse.setScreen60(...args,...lastSet60(i,j,unit))
  else window.Pulse.setScreen50(...args)
 }
 function setResult50(weight,n,e){
  const q=pendingSet50;pendingSet50=null
- if(!q||weight<0)return
+ if(!q)return
+ if(weight<0){if(q.board)board70();return}
  if(q.k!==key(date)||q.day!==today()||q.before!==JSON.stringify(plan())||has(q.i,q.j)||String(nextSet(plan()))!==q.i+','+q.j)return alert('计划或日期已变化，未写入本组。')
  if(!Number.isInteger(weight)||weight>200000||!Number.isInteger(n)||n<1||n>7200||![0,1,2,3].includes(e))return
  editSet(q.i,q.j);$('loadKg').value=weight/100;$('amountDone').value=n;$('units').value=q.unit
  $('effort').value=['不记录','轻松','适中','吃力'][e]
  confirmSet(q.i,q.j)
+ if(q.board&&!volatile)board70()
 }
 function widget50(){
  if(!window.Pulse?.progress50)return
@@ -3492,10 +3506,10 @@ let preview53=null,undo53=null
 function session53(){
  const p=plan(),day=key(date),cut=serial(day),energy=db.energy?.[day]
  const lock=cut<serial(today())||!!db.done[day]?.length||!!remain()||!!pendingSet50
- const rests=rows52().filter(r=>serial(r.day)<cut&&serial(r.day)>=cut-42*86400000)
+ const rests=rows52().filter(r=>serial(r.day)<=serial(today())&&serial(r.day)<cut&&serial(r.day)>=cut-42*86400000)
  const rows=p.ids.map(i=>{
   const recent=rests.filter(r=>r.id.startsWith(i+'-')).slice(0,5)
-  const last=historyFor(i,day)[0],v=p.custom?.[i]||{},sec=secsOf(p,i),kg=v.kg||0
+  const last=historyFor(i,cut>serial(today())?key(shift30(new Date(),1)):day)[0],v=p.custom?.[i]||{},sec=secsOf(p,i),kg=v.kg||0
   const rule=progression(i,p),mid=recent.length>=3?summary52(recent).actual:null
   const next=rule?.next&&rule.next>kg&&(!kg||kg===last?.rows[0]?.kg)?rule.next:kg
   const target=mid&&sec&&mid>sec+15&&mate(i,p)==null?Math.min(900,sec+30,Math.round(mid/15)*15):sec
@@ -3766,12 +3780,67 @@ function catalogPicker70(){
 function quickHub70(){
  return '<div class="hub70">'+button('训练看板','board70()')+button('手表','wrist70()','secondary')+button('周刊','report70()','secondary')+'</div>'
 }
+function restState71(){
+ return {end:clock.end||0,seconds:remain(),paused:!!clock.pause,record:!!actual52()&&key(date)===today()}
+}
+function dismissBoard71(token){
+ if(boardState70?.token===token)boardState70=null
+}
+function syncBoard71(){
+ if(!boardState70||!window.Pulse?.boardClock)return
+ const r=restState71(),sig=JSON.stringify(r)
+ if(sig===boardState70.last)return
+ boardState70.last=sig
+ window.Pulse.boardClock(boardState70.token,r.end,r.seconds,r.paused,r.record)
+}
+function boardRest71(token,end,paused,cmd){
+ if(token!==boardState70?.token||boardState70.stamp!==boardStamp70())return
+ tick()
+ if(end!==clock.end||paused!==!!clock.pause)return
+ if(cmd===4){
+  const r=actual52()
+  if(!r||key(date)!==today())return
+  db.rest52=[r,...(db.rest52||[]).filter(x=>x.day!==r.day||x.id!==r.id).slice(0,199)]
+  startClock(0)
+ }else if(remain()){
+  if(cmd===0)adjust(-15)
+  if(cmd===1)pauseClock()
+  if(cmd===2)adjust(15)
+  if(cmd===3)startClock(0)
+ }
+ syncBoard71()
+}
+function upcoming71(){
+ const start=new Date()
+ const days=[]
+ for(let offset=0;offset<14;offset++){
+  const d=shift30(start,offset),k=key(d),p=plan(d)
+  if(!p.ids.length||db.done[k]?.length||Object.keys(db.logs[k]||{}).length||extras(k).rows.length)continue
+  const last=p.ids.map(i=>historyFor(i,key(shift30(start,1)))[0])
+  const recent=last.filter(v=>v&&serial(k)-serial(v.k)<=42*86400000)
+  const hard=recent.filter(v=>v.rows.some(x=>x.easy==='吃力')).length
+  days.push({k,p,d,recent:recent.length,hard})
+ }
+ return days
+}
+function nextCoach71(){
+ const days=upcoming71()
+ modal('接下来两周','<div class="deck30"><small>训练建议　/　仅显示未开始的计划</small><h2>'+(days.length?'下一次 · '+esc(days[0].p.name):'还没有可调整的训练')+'</h2><p>按动作查看最近 42 天的实绩。选择日期后可逐项核对重量和休息，不会自动改计划。</p></div>'+
+ (days.length?card(days.map(({d,k,p,recent,hard})=>line(2,esc(k+'　'+p.name),p.ids.length+' 个动作 · '+recent+' 个有近期记录'+(hard?' · '+hard+' 个上次吃力':''),'openCoach71('+d.getTime()+')')).join('')):button('安排训练','go(2)'))+
+ button('查看训练周刊','report70()','link'),tools40)
+}
+function openCoach71(t){
+ const selected=upcoming71().find(x=>x.k===key(new Date(t)))
+ if(!selected)return nextCoach71()
+ date=selected.d;render();coach53()
+}
+
 function boardStamp70(){
  return JSON.stringify([today(),key(date),plan(),db.done[key(date)],db.intervals70,extras().pairs])
 }
 function board70(){
  const p=plan(),n=count(p),total=totalOf(p),next=nextSet(p)
- const data={token:++boardToken70,day:key(date),name:p.name,progress:n+' / '+total+' 组　·　'+volume()+' kg',percent:total?Math.round(n*100/total):0,
+ const data={...restState71(),theme:db.theme||0,light:document.body.dataset?.light==="true",token:++boardToken70,day:key(date),name:p.name,progress:n+' / '+total+' 组　·　'+volume()+' kg',percent:total?Math.round(n*100/total):0,
  rows:p.ids.map(i=>ex[i][0]+'　'+count({...p,ids:[i]})+'/'+setsOf(p,i)+' 组\n'+(p.custom?.[i]?.reps||ex[i][3])+'　·　休息 '+secsOf(p,i)+' 秒')}
  if(next)data.next='快记　'+ex[next[0]][0]+'　第 '+(next[1]+1)+' 组  ›'
  boardState70={token:data.token,stamp:boardStamp70()}
@@ -3784,7 +3853,9 @@ function boardPick70(token,id){
  if(boardState70?.token!==token)return
  const old=boardState70;boardState70=null
  if(old.stamp!==boardStamp70())return alert('日期或计划已改变，请重新打开看板')
- if(id===-1)return openSet50()
+ if(id===-1)return openSet50(true)
+ if(id===-5)return nextCoach71()
+ if(id===-6)return go(0)
  if(id===-2)return plan().ids.length?train():edit()
  if(id===-3)return timerPage()
  if(id===-4)return wrist70()
@@ -3801,7 +3872,7 @@ function wrist70(){
  (a?.wristSet?card(profiles.map(([id,name])=>line(2,name,mode===id?'当前模式':'切换后从下一次计时生效',"Pulse.wristSet('"+id+"');wrist70()")).join(''))+
  button(a.alertsAllowed()?'手机通知设置':'允许通知','Pulse.enableNotifications()','secondary gap')+
  (mode==='off'?'':button('发送测试提醒','testWrist70()','gap')+'<p id="test70" role="status">请查看手表通知。手机无法检测手表是否收到。</p>')+
- button('计时 15 秒试用','trial70()','secondary gap'):'<p>需使用安卓 7.0 版律动。</p>')+
+ button('计时 15 秒试用','trial70()','secondary gap'):'<p>需使用律动安卓客户端。</p>')+
  '<p class="sub">在配套应用中完成配对，确保手机和手表允许通知。勿扰、静音或省电设置可能影响提醒。若手表未响应，请使用手机。锁屏操作仅影响当前一组。</p>'+button('步数、心率与睡眠','health40()','link')+
  (a?.recentHeart?button('读取当日最近 15 分钟平均心率','Pulse.recentHeart()','secondary gap')+'<p role="status" id="recentHeart70">只读取已同步的健康连接数据，可能有延迟，不会上传。</p>':''),tools40)
 }
@@ -3819,7 +3890,7 @@ function testWrist70(){
 }
 function diagnose70(){
  const a=window.Pulse,n=a?.diagnosticCount?.()??-1
- modal('运行诊断','<div class="card"><p>律动 7.0 Beta 1 · 23</p><p>本机保存　'+(volatile?'失败，请导出备份':'未发现写入错误')+'</p><p>手机通知　'+(a?.alertsAllowed?.()?'允许':'请检查设置')+'</p><p>未捕获异常　'+(n<0?'未启用':n+' 次')+'</p></div><p>仅统计启用后本机 Android 进程的未捕获异常次数。不会保存堆栈或上传数据。关闭时清零。</p>'+
+ modal('运行诊断','<div class="card"><p>律动 7.1 Beta 1 · 24</p><p>本机保存　'+(volatile?'失败，请导出备份':'未发现写入错误')+'</p><p>手机通知　'+(a?.alertsAllowed?.()?'允许':'请检查设置')+'</p><p>未捕获异常　'+(n<0?'未启用':n+' 次')+'</p></div><p>仅统计启用后本机 Android 进程的未捕获异常次数。不会保存堆栈或上传数据。关闭时清零。</p>'+
  (a?.diagnostics?button(n<0?'启用本机异常计数':'关闭并清空计数','Pulse.diagnostics('+(n<0)+');diagnose70()','secondary gap'):'')+button('导出加密备份','vault()','gap')+button('数据与隐私','privacy40()','link'),tools40)
 }
 function weekly70(end=date){
@@ -3845,7 +3916,7 @@ function report70(){
  modal('训练周刊','<div class="deck30"><small>'+a.days[0].k+' 至 '+a.days[6].k+'</small><h2>'+a.active+' 天　'+a.sets+' 组</h2><div class="bars70">'+a.days.map(x=>'<div><b>'+x.sets+'</b><i style="height:'+Math.max(2,60*x.sets/top)+'px"></i><small>'+week[dow(x.d)]+'</small></div>').join('')+'</div><p>'+a.kg+' kg　·　'+r.delta+'</p></div>'+
  heading('肌群分布')+card(r.parts.map(([k,v])=>'<p>'+esc(k)+'　'+v+' 组</p><progress max="'+a.sets+'" value="'+v+'"></progress>').join('')||'<p>这七天还没有完成组。</p>')+
  '<p>'+esc(summary70(r))+'</p><p class="sub">按主训练部位统计。容量含有重量记录的正式组和递减组，不含热身和计时组。</p>'+
- (a.sets?button('预览 DeepSeek 周报提问','ask70()'):'')+button('根据历史调整下一次训练','coach53()','secondary gap')+
+ (a.sets?button('预览 DeepSeek 周报提问','ask70()'):'')+button('根据历史调整下一次训练','nextCoach71()','secondary gap')+
  button('七日饮食与身体档案','journal70()','secondary gap')+button('和搭子约练','invite70()','secondary gap')+button('搭子周榜','challenge50()','link')+button('训练海报','poster40()','link'),tools40)
 }
 function ask70(){aiHub('coach',('请比较两个周期的训练记录，列出一项进展、一项不确定性和下次可选调整。不要把缺失记录当成零摄入。'+summary70(weekly70())).slice(0,700),report70)}
