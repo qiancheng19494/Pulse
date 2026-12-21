@@ -13,13 +13,13 @@ class Page(HTMLParser):
   if self.url=='/pulse/':assert tag not in ('iframe','script','object','embed')
 release=json.loads((base/'web/release.json').read_bytes())
 apk='/pulse/'+release['file']
-beta=json.loads((base/'beta94.json').read_bytes())
+beta=json.loads((base/'beta100.json').read_bytes())
 assert beta['code']>release['code'] and '-beta' in beta['version']
 beta_files={
  '/pulse/'+beta['file']:beta['sha256'],
- '/pulse/Pulse-galaxy-8.0.0.apk':'3a34a551f2797e208be5e11446c2cbfe81be29fa9d6b5d1de93571819cebebf8',
- '/pulse/Pulse-oppo-8.0.0.apk':'70eede8c8bb9d684e98dc8a08f48ff03abedc7c6b86a541f6b0c22b009108f1e'
+ **{'/pulse/'+name:digest for name,digest in beta['watches'].items()}
 }
+assert len(beta_files)==3
 for path,filename in [('/','home/index.html'),('/pulse/','web/index.html'),('/pulse/index.html','web/index.html'),('/pulse/sw.js','web/sw.js'),('/pulse/release.json','web/release.json')]:
  if path=='/' and not (base/filename).exists():
   if not online: continue
@@ -29,9 +29,9 @@ for path,filename in [('/','home/index.html'),('/pulse/','web/index.html'),('/pu
  if filename.endswith('.html'):
   page=Page();page.url=path;page.links=[];page.feed(b.decode())
   if path=='/':
-   assert b'9.4' in b and page.links==[apk] and b'href="/pulse/#beta"' in b
+   assert b'10.0' in b and page.links==[apk] and b'href="/pulse/#beta"' in b
   else:
-   assert b'9.4' in b and page.links==[apk,*beta_files],page.links
+   assert b'10.0' in b and page.links==[apk,*beta_files],page.links
    assert b'id="beta"' in b and b'href="#beta"' in b
    assert all(h.encode() in b for h in beta_files.values())
  print('PASS',path)
