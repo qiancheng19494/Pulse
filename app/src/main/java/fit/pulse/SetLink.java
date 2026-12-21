@@ -17,6 +17,7 @@ public final class SetLink {
     private final Result result;
     private String pending;
     private Job active;
+    private AlertDialog retry;
     private static final int REQUEST=902;
     public SetLink(Activity host,Result result){this.host=host;this.result=result;}
     void message(String s){if(!host.isDestroyed()&&!host.isFinishing())Toast.makeText(host,s,Toast.LENGTH_LONG).show();}
@@ -44,11 +45,21 @@ public final class SetLink {
             }
             new AlertDialog.Builder(host).setTitle(code==null?"选择要接收记录的手表":"选择接收记录的手机")
                 .setItems(names,(dialog,index)->{
-                    stop();active=new Job(adapter,list.get(index),code);active.start();
+                    start(adapter,list.get(index),code);
                 }).setNegativeButton("取消",null).show();
         }catch(RuntimeException e){message("当前设备无法访问蓝牙，请使用记录码");}
     }
-    public void stop(){if(active!=null)active.finish(null,null);}
+    private void start(BluetoothAdapter adapter,BluetoothDevice peer,String code){
+        if(active!=null||host.isDestroyed()||host.isFinishing())return;
+        try{
+            if(!adapter.isEnabled()||peer.getBondState()!=BluetoothDevice.BOND_BONDED){message("请检查蓝牙开关和配对状态");return;}
+            active=new Job(adapter,peer,code);active.start();
+        }catch(RuntimeException e){stop();message("蓝牙不可用，请检查权限或使用记录码");}
+    }
+    public void stop(){
+        if(retry!=null){retry.dismiss();retry=null;}
+        if(active!=null)active.finish(null,null);
+    }
     private final class Job {
         final BluetoothAdapter adapter;
         final BluetoothDevice peer;
@@ -57,13 +68,24 @@ public final class SetLink {
         volatile BluetoothServerSocket server;
         volatile BluetoothSocket socket;
         AlertDialog dialog;
-        final Runnable timeout=()->finish("连接超时，请重试或使用记录码",null);
+        long until;
+        final Runnable countdown=new Runnable(){
+            public void run(){
+                if(closed.get()||dialog==null||!dialog.isShowing())return;
+                long left=Math.max(0,until-SystemClock.elapsedRealtime());
+                dialog.setTitle((code==null?"等待手表":"正在发送")+" · "+((left+999)/1000)+" 秒");
+                if(left>0)ui.postDelayed(this,1000);
+            }
+        };
+        final Runnable timeout=()->finish("连接超时",null);
         Job(BluetoothAdapter adapter,BluetoothDevice peer,String code){this.adapter=adapter;this.peer=peer;this.code=code;}
         void start(){
             dialog=new AlertDialog.Builder(host).setTitle(code==null?"等待手表 · 45 秒":"正在发送")
                 .setMessage(code==null?"在手表打开历史，选择记录后点「蓝牙发送」。请保持此页打开。":"请保持手机接收页面打开。")
                 .setNegativeButton("取消",(d,w)->finish(null,null)).setOnCancelListener(d->finish(null,null)).show();
-            ui.postDelayed(timeout,code==null?45000:20000);
+            long duration=code==null?45000:20000;
+            until=SystemClock.elapsedRealtime()+duration;
+            ui.postDelayed(timeout,duration);countdown.run();
             new Thread(this::run,"PulseSetLink").start();
         }
         void run(){
@@ -86,10 +108,10 @@ public final class SetLink {
                     socket.connect();
                     socket.getOutputStream().write(code.getBytes(java.nio.charset.StandardCharsets.US_ASCII));
                     if(socket.getInputStream().read()!=6)throw new IOException();
-                    ui.post(()->finish("已传输，请在手机核对并保存",null));
+                    ui.post(()->finish("sent",null));
                 }
             }catch(IOException|RuntimeException e){
-                ui.post(()->finish("连接失败，请检查配对、接收页或改用记录码",null));
+                ui.post(()->finish("连接失败",null));
             }finally{disconnect();}
         }
         void disconnect(){
@@ -98,9 +120,16 @@ public final class SetLink {
         }
         void finish(String msg,String value){
             if(!closed.compareAndSet(false,true))return;
-            ui.removeCallbacks(timeout);disconnect();active=null;
+            ui.removeCallbacks(timeout);ui.removeCallbacks(countdown);disconnect();active=null;
             if(dialog!=null&&dialog.isShowing())dialog.dismiss();
-            if(msg!=null)message(msg);
+            if(msg!=null&&!host.isDestroyed()&&!host.isFinishing()){
+                if("sent".equals(msg))message("已传输，请在手机核对并保存");
+                else retry=new AlertDialog.Builder(host)
+                    .setTitle(msg+(code==null?" · 未收到":" · 未确认"))
+                    .setMessage(code==null?"重试后，请在手表重新发送。也可返回输入 13 位记录码。":"先检查手机是否收到，避免重复。未收到时请先在手机重新接收。")
+                    .setPositiveButton("重试",(d,w)->SetLink.this.start(adapter,peer,code))
+                    .setNegativeButton("返回",null).show();
+            }
             if(value!=null&&!host.isDestroyed()&&!host.isFinishing())result.received(value);
         }
     }

@@ -16,12 +16,12 @@ root = Path(__file__).resolve().parents[1]/'build'
 expected = certificate(root/'Pulse.apk')
 assert len(expected)==1
 for brand in ('galaxy','oppo'):
-    apk = root/f'Pulse-{brand}-9.0.0.apk'
+    apk = root/f'Pulse-{brand}-9.6.0.apk'
     assert certificate(apk)==expected
     info = subprocess.check_output([bt/'aapt2','dump','badging',apk],text=True)
     assert f"package: name='fit.pulse.wrist.{brand}'" in info
-    assert "versionCode='2'" in info
-    assert "versionName='9.0.0-beta1'" in info and "fit.pulse.wrist.Watch" in info
+    assert "versionCode='3'" in info
+    assert "versionName='9.6.0-beta1'" in info and "fit.pulse.wrist.Watch" in info
     assert "android.hardware.type.watch" in info
     permissions = set(re.findall(r"uses-permission: name='([^']+)'",info))
     assert permissions=={'android.permission.VIBRATE','android.permission.BODY_SENSORS','android.permission.BLUETOOTH','android.permission.BLUETOOTH_CONNECT'},permissions

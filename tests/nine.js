@@ -23,6 +23,27 @@
  }
  assert(!items[healthKey90])
  console.log('PASS 9.0 opt-in local snapshots, missing values, zero, retention, deletion')
+ let request96,cancelled96
+ window.Pulse.healthWeek96=id=>request96=id
+ window.Pulse.cancelWeek96=id=>cancelled96=id
+ const sample96=Array.from({length:7},(_,i)=>[i===6?0:100+i,3600000,80,1800000,shift30(date,i-6).getTime()])
+ items[healthKey90]=JSON.stringify({[k]:[120,45,71,8]})
+ const before96=items[healthKey90]
+ readWeek96();const first96=request96;health40()
+ assert.equal(cancelled96,first96)
+ readWeek96();weekReply96(first96,sample96,15,'ok');assert(week96.reading)
+ weekReply96(request96,sample96,11,'ok')
+ assert.equal(items[healthKey90],before96);assert.equal(week96.values[6][2],null)
+ assert($('preview96').innerHTML.includes('未授权'))
+ saveWeek96();assert.deepEqual(savedHealth90()[k],[0,60,71,30])
+ assert.equal(Object.keys(savedHealth90()).length,7);assert(!week96)
+ const merged96=items[healthKey90]
+ for(const [rows,status] of [[null,'denied'],[null,'unsupported'],[sample96.slice(1),'ok'],[sample96.slice().reverse(),'ok'],[sample96.map(r=>[-1,...r.slice(1)]),'ok']]){
+  readWeek96();weekReply96(request96,rows,15,status);saveWeek96()
+  assert(!week96.values);assert.equal(items[healthKey90],merged96)
+ }
+ health40();assert(!JSON.stringify(db).includes('health90'))
+ console.log('PASS 9.6 week preview, cancellation, late callback, partial permission, missing values, zero and invalid dates')
  const makeCode=head=>head+Array.from({length:10},(_,n)=>n).find(n=>validBarcode(head+n))
  const code=makeCode('290161121000')
  assert.deepEqual(parseBatch90(code),{kg:40.25,nums:[12,10]})

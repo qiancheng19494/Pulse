@@ -10,6 +10,7 @@ import java.io.ByteArrayOutputStream;
 
 public final class Main extends Activity implements ValueCallback<String> {
     WebView web;
+    int weekRequest96;
     private final SetLink setLink=new SetLink(this,value->web.evaluateJavascript("receiveSet90("+org.json.JSONObject.quote(value)+")",null));
     @Override protected void onStop(){setLink.stop();super.onStop();}
     TrainingBoard board;
@@ -50,6 +51,7 @@ public final class Main extends Activity implements ValueCallback<String> {
             PermissionRequest p=cameraRequest;cameraRequest=null;
             if(granted.length>0&&granted[0]==0&&"file:///android_asset/index.html".equals(web.getUrl()))p.grant(p.getResources());else p.deny();
         }
+        if(code==96&&weekRequest96>0&&android.os.Build.VERSION.SDK_INT>=34)Health40.week(this,weekRequest96,false);
         if(code==91&&android.os.Build.VERSION.SDK_INT>=34)Health40.read(this);
         if(code==92){
             if(granted.length>0&&granted[0]==0)launchPhoto();else if(chooser!=null){chooser.onReceiveValue(null);chooser=null;}
@@ -139,6 +141,17 @@ public final class Main extends Activity implements ValueCallback<String> {
             runOnUiThread(()->{if(android.os.Build.VERSION.SDK_INT>=34)Health40.recent(Main.this);else toast("健康连接需要 Android 14 或以上版本");});
         }
         @JavascriptInterface public void receiveSet(){runOnUiThread(()->setLink.choose(null));}
+        @JavascriptInterface public void healthWeek96(int id){
+            runOnUiThread(()->{
+                if(id<=0||isDestroyed())return;
+                if(android.os.Build.VERSION.SDK_INT<34){web.evaluateJavascript("weekReply96("+id+",null,0,'unsupported')",null);return;}
+                weekRequest96=id;
+                Health40.week(Main.this,id,true);
+            });
+        }
+        @JavascriptInterface public void cancelWeek96(int id){
+            runOnUiThread(()->{if(id==weekRequest96)weekRequest96=0;});
+        }
         @JavascriptInterface public void health(){
             runOnUiThread(()->{if(android.os.Build.VERSION.SDK_INT>=34)Health40.ask(Main.this);else toast("健康连接需要 Android 14 或以上版本");});
         }

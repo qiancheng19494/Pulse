@@ -435,6 +435,13 @@ body[data-light=true] #personal91 .effort95 button[aria-pressed=true]{color:whit
 .best95{border-top:1px solid var(--line);margin-top:10px}
 .best95 summary{cursor:pointer;color:var(--accent93);padding:12px 0;font-weight:600}
 .best95 .split{padding:6px 0}
+.week96 h2{margin:6px 0 14px;font-size:26px}
+.scroll96{overflow-x:auto}
+.week96 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+.week96 th,.week96 td{text-align:right;padding:11px 3px;white-space:nowrap;border-bottom:1px solid var(--line)}
+.week96 th:first-child{text-align:left}
+.week96 thead th,.week96 p{color:var(--dim);font-size:13px}
+.week96 tbody tr:first-child{color:var(--green);font-weight:650}
 </style>
 <div id="float40" hidden><button onclick="adjust(-15)" aria-label="减少15秒">−15</button><button id="mini" hidden></button><button onclick="adjust(15)" aria-label="增加15秒">+15</button></div><div id="yay" role="status"></div><main id="app"></main><nav id="tabs" aria-label="主导航"></nav><div id="mask" hidden><section class="sheet" role="dialog" aria-modal="true" id="sheet"></section><section id="rest94" hidden role="dialog" aria-modal="true" aria-label="全屏组间休息"></section></div>
 <input id="camera" type="file" accept="image/*" capture="environment" hidden><input id="album" type="file" accept="image/*" hidden>
@@ -1121,7 +1128,7 @@ function go(i){
 function render(){widget50();stylePulse();$('app').innerHTML=(volatile?'<p class="danger">本机存储不可用，记录可能丢失</p>':'')+[home,library,plans,diet][tab]();$('tabs').style.setProperty?.('--slot71',tab*100+'%');$('tabs').innerHTML=['摘要','动作','计划','饮食'].map((s,i)=>`<button aria-current="${tab===i?'page':'false'}" class="${tab===i?'on':''}" onclick="go(${i})">${icon(i,25)}${s}</button>`).join('')}
 let backFn=null
 function modal(title,body,back=null,keep=false){shutdown40();let scroll=keep?$('sheet').scrollTop:0;backFn=back;$('mask').hidden=false;document.body.style.overflow='hidden';$('sheet').innerHTML=`<div class="bar"><b>${title}</b><button class="circle" aria-label="关闭" onclick="dismiss()">${icon(5,19)}</button></div>`+body;$('sheet').scrollTop=scroll}
-function closeSheet(){shutdown40();if($('sheet').querySelector?.('.auth92'))$('sheet').innerHTML='';pending=0;source54=null;$('mask').hidden=true;document.body.style.overflow='';backFn=null}
+function closeSheet(){shutdown40();if($('sheet').querySelector?.('.auth92,#preview96,#health40'))$('sheet').innerHTML='';pending=0;source54=null;$('mask').hidden=true;document.body.style.overflow='';backFn=null}
 function dismiss(){if(full94)return shrink94();if(backFn){if(pending)pending=0;backFn()}else closeSheet()}
 function androidBack(){if(!$('mask').hidden)dismiss();else if(tab)go(0);else return false;return true}
 $('mask').onclick=e=>{if(e.target===$('mask'))dismiss()}
@@ -1946,10 +1953,10 @@ function petStats(){
 function studio(){
  let {level,days,sets}=petStats()
  let awards=[['初次出击',sets,1],['三日同行',days,3],['百组挑战',sets,100],['吨位突破',Math.round(Object.keys(db.logs).reduce((a,k)=>a+volume(k),0)),1000],['营养日记',db.meals.length,5]]
- modal('律动 · 9.5.0 Beta 1',`<div class="pace pet" onclick="wardrobe40()">${buddy(sets>0)}<small>训练伙伴　LV.${level}</small><h2>${esc(db.pet||'小动')}</h2><p>一起训练了 ${days} 天</p><progress max="15" value="${sets%15}"></progress><small>再练 ${15-sets%15} 组升级</small></div><div class="row micro">${['青柠','蜜桃','冰川','紫莓'].map((x,i)=>`<button onclick="db.theme=${i};save();render();studio()">${i===(db.theme||0)?'✓ ':''}${x}</button>`).join('')}</div><div class="row"><input maxlength="12" id="petName" placeholder="给伙伴起名字"><button class="link" onclick="db.pet=$('petName').value.trim();save();render();studio()">保存</button></div>`+themePanel()+button('账户、加密同步与反馈','account()','secondary gap')+button('检查更新','updatePage()','secondary gap')+'<h2>成就</h2>'+awards.map(([s,n,t])=>`<div class="split"><b>${s}</b><p class="green">${n>=t?'✓ 已解锁':n+' / '+t}</p></div>`).join(''))
+ modal('律动 · 9.6.0 Beta 1',`<div class="pace pet" onclick="wardrobe40()">${buddy(sets>0)}<small>训练伙伴　LV.${level}</small><h2>${esc(db.pet||'小动')}</h2><p>一起训练了 ${days} 天</p><progress max="15" value="${sets%15}"></progress><small>再练 ${15-sets%15} 组升级</small></div><div class="row micro">${['青柠','蜜桃','冰川','紫莓'].map((x,i)=>`<button onclick="db.theme=${i};save();render();studio()">${i===(db.theme||0)?'✓ ':''}${x}</button>`).join('')}</div><div class="row"><input maxlength="12" id="petName" placeholder="给伙伴起名字"><button class="link" onclick="db.pet=$('petName').value.trim();save();render();studio()">保存</button></div>`+themePanel()+button('账户、加密同步与反馈','account()','secondary gap')+button('检查更新','updatePage()','secondary gap')+'<h2>成就</h2>'+awards.map(([s,n,t])=>`<div class="split"><b>${s}</b><p class="green">${n>=t?'✓ 已解锁':n+' / '+t}</p></div>`).join(''))
 }
 function entry(){
- return `<div class="row micro"><button onclick="studio()">${esc(db.pet||'小动')} · Lv.${petStats().level}　›</button><button onclick="account()">账户与同步</button><button id="updateBadge" onclick="updatePage()">${available?'发现新版':'9.5.0 Beta 1'}</button></div>`
+ return `<div class="row micro"><button onclick="studio()">${esc(db.pet||'小动')} · Lv.${petStats().level}　›</button><button onclick="account()">账户与同步</button><button id="updateBadge" onclick="updatePage()">${available?'发现新版':'9.6.0 Beta 1'}</button></div>`
 }
 function toggleModel(btn){btn.textContent=btn.textContent==='暂停'?'播放':'暂停'}
 function model(i,from){
@@ -2113,7 +2120,7 @@ function adminPage(id){task(async()=>{
  modal('公测管理','<p>'+r.users+' 个账户 · '+r.synced+' 个云备份</p><p>备份覆盖率 '+(r.users?Math.round(100*r.synced/r.users)+'%':'暂无账户')+' · 当前列表 '+r.notes.length+' 条反馈</p>'+r.notes.map(n=>card('<p style="overflow-wrap:anywhere">'+esc(n[1])+'</p>'+button('标记处理完成','adminPage('+n[0]+')','secondary'))).join(''),account)
 })}
 function updatePage(){
- modal('版本与更新','<p>律动 9.5.0 Beta 1 · Build 31</p><p>开发者 吴悠 · © 2026 律动 Pulse</p><p>训练记录默认保存在本机。</p><div class="deck30"><small>9.5 新功能</small><h2>智能训练</h2><p>记组时可选用力感受。连续达标后可试用建议重量，在私教调整中查看个人最佳与近七天疲劳反馈。</p><div class="split"><button onclick="builder29()">定制训练周期 ›</button><button onclick="summary30()">训练复盘 ›</button></div></div>'+(window.Cloud?'<p>启动自动检测版本，更新由安卓系统确认安装。</p>'+button('检查安卓更新','Cloud.check(true)'):'<p>联网打开会自动获取新版。刷新前请保存尚未提交的记录。</p>'+button('刷新网页版','location.reload()')+'<p><a style="color:var(--green)" href="./Pulse-5.6.0.apk">下载 Android 公测版</a></p>'),studio)
+ modal('版本与更新','<p>律动 9.6.0 Beta 1 · Build 32</p><p>开发者 吴悠 · © 2026 律动 Pulse</p><p>训练记录默认保存在本机。</p><div class="deck30"><small>9.6 新功能</small><h2>手表与健康</h2><p>蓝牙传组支持重试，健康连接支持七天预览和按项目保存。</p><div class="split"><button onclick="builder29()">定制训练周期 ›</button><button onclick="summary30()">训练复盘 ›</button></div></div>'+(window.Cloud?'<p>启动自动检测版本，更新由安卓系统确认安装。</p>'+button('检查安卓更新','Cloud.check(true)'):'<p>联网打开会自动获取新版。刷新前请保存尚未提交的记录。</p>'+button('刷新网页版','location.reload()')+'<p><a style="color:var(--green)" href="./Pulse-5.6.0.apk">下载 Android 公测版</a></p>'),studio)
 }
 function updateFound(){available=true;if($('updateBadge'))$('updateBadge').textContent='发现新版'}
 if(window.Cloud)window.Cloud.check(false)
@@ -2980,7 +2987,7 @@ function tools40(){
  ['身体变化','7、14、28 天周期均值','insight55()'],
  ['组间复盘','实际时长与目标 · 调整下次休息','review52()'],
  ['3D 肌群与恢复','15 区热力 · 7 天与 28 天对比','atlas26()'],
- ['律动 9.5','腕上训练 · 七日餐单 · 立体示意','hub80()'],
+ ['律动 9.6','腕上训练 · 七日餐单 · 立体示意','hub80()'],
  ['搭子周榜','双人周挑战 · 自愿分享与鼓励','challenge50()'],
  ['预算选餐','免加热 · 按蛋白质成本筛选','canteen50()'],
  ['桌面与手表','桌面进度 · 手表通知','widgetPage50()'],
@@ -3072,9 +3079,59 @@ function refreshHealth90(){
  const home=$('healthHome90')
  if(home&&key(date)===today())home.innerHTML=healthCard90()
 }
+// Health previews never enter the training database or its backups.
+let seq96=0,week96=null
+function leaveWeek96(){
+ const w=week96
+ week96=null
+ if(w?.reading)window.Pulse?.cancelWeek96?.(w.id)
+}
+function readWeek96(){
+ if(!window.Pulse?.healthWeek96)return
+ modal('近七天健康数据','<div id="preview96" role="status"><p>正在读取健康连接…</p></div>'+button('返回健康与运动','health40()','secondary gap'),health40)
+ const id=++seq96
+ week96={id,reading:true,day:today()}
+ window.Pulse.healthWeek96(id)
+}
+function weekReply96(id,rows,mask,status){
+ const w=week96,out=$('preview96')
+ if(!w?.reading||w.id!==id||!out||$('mask').hidden)return
+ w.reading=false
+ const fail=msg=>{out.innerHTML='<p>'+msg+'</p>'+button('重新读取','readWeek96()')}
+ if(status==='unsupported')return fail('需要 Android 14 及以上手机和可用的健康连接服务。')
+ if(status==='denied'||status==='ok'&&mask===0)return fail('未获得读取权限，请在健康连接中为律动授权。')
+ const days=dates90()
+ if(status!=='ok'||!Number.isInteger(mask)||mask<1||mask>15||!Array.isArray(rows)||rows.length!==7)return fail('未能读取完整的一周。请检查健康连接和权限，原快照未变。')
+ if(w.day!==today()||!rows.every((row,i)=>Array.isArray(row)&&row.length===5&&Number.isSafeInteger(row[4])&&key(new Date(row[4]))===days[i]&&row.slice(0,4).every(v=>v===null||Number.isSafeInteger(v)&&v>=0)))return fail('日期或数据发生变化，请重新读取。')
+ const values=rows.map(row=>row.slice(0,4).map((v,i)=>v===null||!(mask&(1<<i))?null:Math.round(v/(i===1||i===3?60000:1))))
+ const count=values.filter(a=>a.some(v=>v!==null)).length
+ const missing=fields90.filter((f,i)=>!(mask&(1<<i))).map(f=>f[0])
+ w.values=values;w.days=days
+ out.innerHTML='<div class="card week96"><small>健康连接 · 保存前预览</small><h2>'+count+' 天有数据</h2>'+
+ '<div class="scroll96"><table><thead><tr><th>日期</th><th>步数</th><th>睡眠</th><th>心率</th><th>运动</th></tr></thead><tbody>'+
+ values.map((r,i)=>'<tr><th scope="row">'+(i===6?'今天':days[i].split('-').slice(1).join('/'))+'</th>'+r.map(v=>'<td>'+(v===null?'—':v.toLocaleString())+'</td>').join('')+'</tr>').reverse().join('')+
+ '</tbody></table></div><p>睡眠和运动按分钟计，心率为每日平均次/分。按本地零点分日，今天统计到读取时。</p>'+
+ (missing.length?'<p>未授权 · '+missing.join('、')+'</p>':'')+'</div>'+
+ (count?'<p class="sub">保存会更新有数值的项目。横线表示缺失，保留本机原值。仅在此设备保留近七天。</p>'+button('保存到本机 · '+count+' 天','saveWeek96()'):'<p>暂无可保存的数据。请先在手表配套应用同步记录，并检查是否已写入健康连接。</p>')+
+ button('重新读取','readWeek96()','link')
+}
+function merge96(all,day,row){
+ if(!row.some(v=>v!==null))return
+ all[day]=row.map((v,i)=>v??all[day]?.[i]??null)
+}
+function saveWeek96(){
+ const w=week96
+ if(!w?.values||$('mask').hidden||!w.values.some(row=>row.some(v=>v!==null)))return
+ if(w.day!==today())return alert('日期已变更，请重新读取。')
+ const all=savedHealth90()
+ w.days.forEach((day,i)=>merge96(all,day,w.values[i]))
+ try{localStorage.setItem(healthKey90,JSON.stringify(all))}catch{return alert('保存失败，请检查本机空间后重试。')}
+ previewHealth90=null;refreshHealth90();health40();celebrate('已保存近七天健康数据')
+}
 function health40(){
  const ready=previewHealth90?.k===today()&&previewHealth90.a.some(x=>x!=null)
  modal('健康与运动','<div id="health40">'+healthCard90(true)+'</div>'+
+ (window.Pulse?.healthWeek96?button('读取近七天 · 先预览','readWeek96()','secondary gap'):'')+
  (window.Pulse?.health?button('从健康连接读取今天','Pulse.health()'):'<p>健康连接需要 Android 14 及以上手机。</p>')+
  (ready?button('保存今天的快照','keepHealth90()','secondary gap'):'')+
  '<p class="sub">步数、睡眠、心率和运动来自系统健康连接，统计今天零点至读取时，跨夜睡眠仅计今天部分。系统运动可能包含力量训练，分别展示。</p>'+
@@ -3090,8 +3147,8 @@ function healthReply40(steps,bpm,ms,exercise,start){
 function keepHealth90(){
  if(previewHealth90?.k!==today()||previewHealth90.a.every(x=>x==null))return
  const all=savedHealth90()
- if(all[today()]&&!confirm('用本次读取覆盖今天的快照？未授权项目会变为空白。'))return
- all[today()]=previewHealth90.a
+ if(all[today()]&&!confirm('用本次读取更新今天的快照？缺失项目保留原值。'))return
+ merge96(all,today(),previewHealth90.a)
  try{localStorage.setItem(healthKey90,JSON.stringify(all))}catch{return alert('设备空间不足，未保存健康数据')}
  previewHealth90=null;refreshHealth90();health40()
 }
@@ -3103,7 +3160,7 @@ function clearHealth90(){
 
 // Local camera tracker: choose a saturated marker, calibrate two endpoints, count round trips.
 let cam40=null
-function shutdown40(){shrink94(false);cancel91();stop50();
+function shutdown40(){leaveWeek96();shrink94(false);cancel91();stop50();
  const old=cam40;cam40=null
  if(old){old.stream?.getTracks().forEach(t=>t.stop());if(old.frame)cancelAnimationFrame(old.frame);if(old.video)old.video.srcObject=null}
 }
@@ -4263,11 +4320,13 @@ function wrist70(){
  const profiles=[['off','仅手机','不发送腕上控制卡。手机普通通知仍可能由配套应用转发。'],['galaxy','三星 Galaxy Watch','在 Galaxy Wearable 中允许律动通知。为 Wear OS 提供腕上操作，实际显示取决于系统。'],['oppo','OPPO · 仅提醒','在手表配套应用中开启律动通知。适合国行或不支持按钮的机型。'],['oppoWear','OPPO · 操作按钮','适合能转发通知按钮的机型。若没有按钮，请切回仅提醒。']]
  const item=profiles.find(r=>r[0]===mode)||profiles[0]
  modal('手表与组间提醒','<div class="deck30"><small>通知转发 · 可另选蓝牙传组</small><h2>'+item[1]+'</h2><p>'+item[2]+'</p></div>'+
+ '<div class="row">'+button('接收手表记录','watchImport80()')+button('健康与运动','health40()','secondary')+'</div>'+
+ '<p class="sub">三星与 OPPO 使用各自的手表安装包。蓝牙传组不要求开启通知转发。健康数据从手机的健康连接读取。</p>'+
  (a?.wristSet?card(profiles.map(([id,name])=>line(2,name,mode===id?'当前模式':'切换后从下一次计时生效',"Pulse.wristSet('"+id+"');wrist70()")).join(''))+
  button(a.alertsAllowed()?'手机通知设置':'允许通知','Pulse.enableNotifications()','secondary gap')+
  (mode==='off'?'':button('发送测试提醒','testWrist70()','gap')+'<p id="test70" role="status">请查看手表通知。手机无法检测手表是否收到。</p>')+
  button('计时 15 秒试用','trial70()','secondary gap'):'<p>需使用律动安卓客户端。</p>')+
- '<p class="sub">在配套应用中完成配对，确保手机和手表允许通知。勿扰、静音或省电设置可能影响提醒。若手表未响应，请使用手机。锁屏操作仅影响当前一组。</p>'+button('蓝牙接收与记录码','watchImport80()','secondary gap')+button('步数、心率与睡眠','health40()','link')+
+ '<p class="sub">在配套应用中完成配对，确保手机和手表允许通知。勿扰、静音或省电设置可能影响提醒。若手表未响应，请使用手机。锁屏操作仅影响当前一组。</p>' +
  (a?.recentHeart?button('读取当日最近 15 分钟平均心率','Pulse.recentHeart()','secondary gap')+'<p role="status" id="recentHeart70">只读取已同步的健康连接数据，可能有延迟，不会上传。</p>':''),tools40)
 }
 function recentHeart70(bpm,t){
@@ -4284,7 +4343,7 @@ function testWrist70(){
 }
 function diagnose70(){
  const a=window.Pulse,n=a?.diagnosticCount?.()??-1
- modal('运行诊断','<div class="card"><p>律动 9.5 Beta 1 · 31</p><p>本机保存　'+(volatile?'失败，请导出备份':'未发现写入错误')+'</p><p>手机通知　'+(a?.alertsAllowed?.()?'允许':'请检查设置')+'</p><p>未捕获异常　'+(n<0?'未启用':n+' 次')+'</p></div><p>仅统计启用后本机 Android 进程的未捕获异常次数。不会保存堆栈或上传数据。关闭时清零。</p>'+
+ modal('运行诊断','<div class="card"><p>律动 9.6 Beta 1 · 32</p><p>本机保存　'+(volatile?'失败，请导出备份':'未发现写入错误')+'</p><p>手机通知　'+(a?.alertsAllowed?.()?'允许':'请检查设置')+'</p><p>未捕获异常　'+(n<0?'未启用':n+' 次')+'</p></div><p>仅统计启用后本机 Android 进程的未捕获异常次数。不会保存堆栈或上传数据。关闭时清零。</p>'+
  (a?.diagnostics?button(n<0?'启用本机异常计数':'关闭并清空计数','Pulse.diagnostics('+(n<0)+');diagnose70()','secondary gap'):'')+button('导出加密备份','vault()','gap')+button('数据与隐私','privacy40()','link'),tools40)
 }
 function weekly70(end=date){
@@ -4352,7 +4411,7 @@ function watchImport80(){
  wristDraft80=null;batch90=null
  modal('导入手表记录','<p>手机先点接收并选择已配对的手表，再从手表历史打开单组或合并记录，点蓝牙发送并选择手机。核对后才保存。</p>'+
  (window.Pulse?.receiveSet?button('蓝牙接收 · 45 秒','Pulse.receiveSet()'):'')+
- '<p class="sub">需要支持经典蓝牙的配对设备。若无法连接，请输入记录码或选择条码照片。</p>'+
+ '<p class="sub">需要支持经典蓝牙的配对设备。超时后先在手机重试，再从手表重发。也可输入记录码或选择条码照片。</p>'+
  '<label>13 位记录码<input id="watchCode80" type="text" inputmode="numeric" maxlength="13" oninput="previewWatch80()"></label>'+
  '<label>选择条码照片<input type="file" accept="image/*" onchange="scanPacket(this.files[0],true)"></label><div id="watchPreview80" aria-live="polite"></div>',wrist70)
 }

@@ -134,6 +134,8 @@ public abstract class Wrist extends Activity implements SensorEventListener {
         stopHeart();panel.removeAllViews();scroll.scrollTo(0,0);
         add(btn("‹ 返回训练",this::home));add(label("最近 30 组",15));
         int top=prefs.getInt("seq",0);
+        String last=prefs.getString("r"+top,null);
+        if(last!=null)add(btn("发送最近一组",()->barcode(last)));
         for(int n=3;n>=2;n--){
             String batch=recentBatch(top,n);
             if(batch!=null)add(btn("合并最近 "+n+" 组",()->barcode(batch)));
@@ -173,6 +175,7 @@ public abstract class Wrist extends Activity implements SensorEventListener {
             if(!code.substring(10,12).equals("00"))counts+=" / "+code.substring(10,12);
             add(label(kg(Integer.parseInt(code.substring(2,6)))+" kg · "+counts+" 次",13));
         }
+        if(code.startsWith("28"))add(label(kg(Integer.parseInt(code.substring(2,6)))+" kg × "+Integer.parseInt(code.substring(6,9))+" 次",15));
         add(btn("蓝牙发送",()->link.choose(code)));
         String bits=SetCode.bits(code);
         View bars=new View(this){
@@ -182,7 +185,7 @@ public abstract class Wrist extends Activity implements SensorEventListener {
                 for(int i=0;i<95;i++)if(bits.charAt(i)=='1')c.drawRect(start+i*unit,0,start+(i+1)*unit,getHeight(),p);
             }
         };
-        panel.addView(bars,-1,px(48));add(label(code,14));add(label("手机 → 手表 → 导入",12));
+        panel.addView(bars,-1,px(48));add(label(code,14));add(label("手机先开启接收",12));
     }
     void adjust(int d){
         long now=System.currentTimeMillis();
