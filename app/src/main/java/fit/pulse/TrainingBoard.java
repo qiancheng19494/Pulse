@@ -153,7 +153,7 @@ final class TrainingBoard {
         option("手表与提醒  ›",-4,false);
         option("下一次训练建议  ›",-5,false);
         option("蓝牙与腕上记录  ›",-7,false);
-        option("律动 9.4  ›",-8,false);
+        option("律动 9.5  ›",-8,false);
         option("返回摘要",-6,false);
         dialog.show();
     }
