@@ -3,9 +3,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 node tests/reload42.cjs
 node tests/auth92.cjs
+node tests/beta100.cjs
 python3 -B server/test_api.py
 python3 -B server/test_upgrade.py
 python3 -B server/test_six.py
+python3 -B server/test_mail.py
 python3 -B tests/download.py
 JDK="${JAVA_HOME:-/Applications/Android Studio.app/Contents/jbr/Contents/Home}"
 if [[ -x "$JDK/bin/javac" ]]; then export PATH="$JDK/bin:$PATH"; fi

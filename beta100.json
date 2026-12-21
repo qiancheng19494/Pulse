@@ -1,0 +1,10 @@
+{
+  "code": 33,
+  "version": "10.0.0-beta1",
+  "file": "Pulse-10.0.0.33.apk",
+  "watches": {
+    "Pulse-galaxy-10.0.0.apk": "3f9c897abf617f5340a25d6393cf0227b8134bdc47309a1a89f9f1dd14ed07f7",
+    "Pulse-oppo-10.0.0.apk": "2698f3d33a7a23a249cd57578972a31ceb2abb6906ffa7278d2eaac3b80a9402"
+  },
+  "sha256": "7f6c6ef45c216d5e4d9339b3e77b4ab47637251d1dab4c0e0cfb4e3744372b3f"
+}

@@ -12,18 +12,94 @@ def init():
         CREATE TABLE IF NOT EXISTS cards(sender TEXT,recipient TEXT,body TEXT,expires INTEGER,PRIMARY KEY(sender,recipient));
         CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY,salt BLOB,pw BLOB,admin INTEGER DEFAULT 0,rev INTEGER DEFAULT 0,blob TEXT);
         CREATE TABLE IF NOT EXISTS sessions(id BLOB PRIMARY KEY,name TEXT,expires INTEGER);
+        CREATE TABLE IF NOT EXISTS emails(name TEXT PRIMARY KEY,address TEXT UNIQUE NOT NULL);
+        CREATE TABLE IF NOT EXISTS verification(dest BLOB PRIMARY KEY,name TEXT,kind TEXT,proof BLOB,expires INTEGER,tries INTEGER);
         CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY,name TEXT,msg TEXT,done INTEGER DEFAULT 0);
         """)
 def require(cond,msg='请求格式错误'):
     if not cond: raise ValueError(msg)
 def secret(p,s):
     return hashlib.pbkdf2_hmac('sha256',p.encode(),s,600000)
+# Email identities are optional. Older clients continue to use username login.
+def mail_ready():
+    return all(os.getenv('PULSE_'+k) for k in ('SMTP_HOST','SMTP_USER','SMTP_PASSWORD','MAIL_FROM')) and len(os.getenv('PULSE_OTP_SECRET',''))>=32
+
+def send_code(address,code,kind):
+    import smtplib,ssl
+    from email.message import EmailMessage
+    msg=EmailMessage()
+    msg['From']=os.environ['PULSE_MAIL_FROM']
+    msg['To']=address
+    msg['Subject']='律动 Pulse 验证码'
+    title={'signup':'注册','bind':'绑定邮箱','reset':'重置登录密码'}[kind]
+    msg.set_content(f'你正在申请{title}，验证码为 {code}，10 分钟内有效。请勿转发。若不是你本人操作，请忽略。')
+    with smtplib.SMTP_SSL(os.environ['PULSE_SMTP_HOST'],int(os.getenv('PULSE_SMTP_PORT','465')),timeout=8,context=ssl.create_default_context()) as smtp:
+        smtp.login(os.environ['PULSE_SMTP_USER'],os.environ['PULSE_SMTP_PASSWORD'])
+        smtp.send_message(msg)
+
+def mail_action(c,d,token,now):
+    q=c.execute
+    op=d.get('op')
+    if op=='status':return dict(enabled=mail_ready())
+    require(mail_ready(),'邮箱服务未配置，请使用用户名登录')
+    name,address,kind=d.get('name'),d.get('email'),d.get('kind')
+    require(isinstance(name,str) and re.fullmatch('[a-z0-9_]{4,24}',name))
+    require(isinstance(address,str) and len(address)<=254 and re.fullmatch(r'[a-z0-9_+.-]{1,64}@[a-z0-9.-]+\.[a-z]{2,63}',address))
+    require(kind in ('signup','bind','reset') and op in ('request','verify'))
+    if kind=='bind':
+        sid=hashlib.sha256(token.encode()).digest()
+        require(q('select 1 from sessions where id=? and name=?',(sid,name)).fetchone(),'请重新登录')
+    key=os.environ['PULSE_OTP_SECRET'].encode()
+    def digest(value):
+        return hmac.digest(key,value.encode(),'sha256')
+    dest=digest('address:'+address)
+    q('delete from verification where expires<=?',(now,))
+    if op=='request':
+        prior=q('select expires from verification where dest=?',(dest,)).fetchone()
+        require(not prior or prior[0]<=now+540,'请等一分钟再请求验证码')
+        code='%06d'%secrets.randbelow(1000000)
+        proof=digest('|'.join([kind,name,address,code]))
+        match=q('select 1 from emails where name=? and address=?',(name,address)).fetchone()
+        # Give the same response for an unknown username/email pair.
+        if kind!='reset' or match:
+            try:send_code(address,code,kind)
+            except Exception:raise ValueError('验证码暂时无法发送，请稍后再试') from None
+            q('insert or replace into verification values(?,?,?,?,?,?)',(dest,name,kind,proof,now+600,5))
+        return dict(requested=True)
+    code,pw=d.get('code'),d.get('password')
+    require(isinstance(code,str) and re.fullmatch('[0-9]{6}',code))
+    require(isinstance(pw,str) and 10<=len(pw)<=100)
+    row=q('select proof,tries from verification where dest=? and name=? and kind=?',(dest,name,kind)).fetchone()
+    error='验证码无效或已过期'
+    require(row and row[1]>0,error)
+    if not hmac.compare_digest(row[0],digest('|'.join([kind,name,address,code]))):
+        q('update verification set tries=tries-1 where dest=?',(dest,))
+        c.commit() # Failed attempts must survive the error response.
+        raise ValueError(error)
+    if kind=='reset':
+        require(q('select 1 from emails where name=? and address=?',(name,address)).fetchone(),error)
+        salt=secrets.token_bytes(16)
+        q('update users set salt=?, pw=? where name=?',(salt,secret(pw,salt),name))
+        q('delete from sessions where name=?',(name,))
+    else:
+        if kind=='signup':
+            require(q('select count(*) from users').fetchone()[0]<150,'公测名额已满')
+            salt=secrets.token_bytes(16)
+            require(q('insert or ignore into users(name,salt,pw) values(?,?,?)',(name,salt,secret(pw,salt))).rowcount,'用户名已占用')
+        else:
+            u=q('select salt,pw from users where name=?',(name,)).fetchone()
+            require(u and hmac.compare_digest(secret(pw,u[0]),u[1]),'登录密码不正确')
+        require(q('insert or ignore into emails values(?,?)',(name,address)).rowcount,'账户或邮箱已经绑定')
+    q('delete from verification where name=? or dest=?',(name,dest))
+    return dict(verified=True)
+
 def process(action,d,token):
     now=int(time.time())
     require(isinstance(d,dict))
     with closing(sqlite3.connect(DB)) as c,c:
         q=c.execute
         q('delete from sessions where expires<=?',(now,))
+        if action=='mail':return mail_action(c,d,token,now)
         if action in ('register','login'):
             name,p=d.get('name'),d.get('password')
             require(isinstance(name,str) and re.fullmatch('[a-z0-9_]{4,24}',name) and isinstance(p,str) and 10<=len(p)<=100)
@@ -66,7 +142,7 @@ def process(action,d,token):
             for table in ('pairs','goals'):
                 q('delete from '+table+' where a=? or b=?',(name,name))
             q('delete from invites where owner=?',(name,))
-            for table in ('notes','sessions','users'):
+            for table in ('notes','sessions','emails','verification','users'):
                 q('delete from '+table+' where name=?',(name,))
             return dict(erased=True)
         elif action=='get':
@@ -203,7 +279,7 @@ class Handler(BaseHTTPRequestHandler):
             if limits.get(None)!=minute: limits.clear();limits[None]=minute
             k=(ip,action)
             limits[k]=limits.get(k,0)+1
-            require(limits[k]<=(5 if action=='register' else 15),'请稍后再试')
+            require(limits[k]<=(5 if action in ('register','mail') else 15),'请稍后再试')
             n=int(self.headers.get('Content-Length','0'))
             require(0<n<=(7210000 if action=='put' else 4096))
             auth=self.headers.get('Authorization','')
